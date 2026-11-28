@@ -7,7 +7,7 @@ metadata:
     policies.kyverno.io/category: CIS EKS Benchmark
     policies.kyverno.io/severity: high
     policies.kyverno.io/subject: Namespace
-    policies.kyverno.io/minversion: "1.7.0"
+    policies.kyverno.io/minversion: "1.11.0"
     kyverno.io/kubernetes-version: "1.22+"
     policies.nirmata.io/remediation-docs: "https://docs.nirmata.io/policysets/cis-eks/require-network-policy/"
     policies.kyverno.io/standards: "cis-eks,cis-kubernetes,cis-aks,cis-gke,soc2,nsa-cisa,nist-800-53"
@@ -23,6 +23,7 @@ metadata:
 spec:
   validationFailureAction: Audit
   background: true
+  admission: false
   rules:
   - name: require-network-policy
     match:
