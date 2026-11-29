@@ -21,6 +21,11 @@ on:
         required: false
         type: string
         default: 'test-chainsaw-exclude-cel'
+      dry_run_mapped_policies:
+        description: 'Server dry run of every policy file mapped in compliance/mappings.yaml before chainsaw'
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   run-e2etest:
@@ -60,6 +65,11 @@ jobs:
 
       - name: Check Kyverno status
         run: make wait-for-kyverno
+        working-directory: kyverno-policies
+
+      - name: Server dry run of mapped policies
+        if: ${{ inputs.dry_run_mapped_policies }}
+        run: make dry-run-mapped-policies
         working-directory: kyverno-policies
 
       - name: Install chainsaw

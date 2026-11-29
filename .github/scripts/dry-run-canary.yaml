@@ -1,0 +1,24 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: dry-run-canary
+spec:
+  validationFailureAction: Audit
+  background: false
+  rules:
+    - name: canary
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: "canary"
+        foreach:
+          - list: request.object.spec.containers[]
+            deny:
+              conditions:
+                all:
+                  - key: "{{ element.image }}"
+                    operator: NotMatch
+                    value: ".+@sha256:[a-f0-9]+"
