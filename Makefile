@@ -72,3 +72,8 @@ kind-deploy-kyverno: $(HELM)
 wait-for-kyverno: 
 	@echo Check kyverno status to be ready... >&2
 	@kubectl wait --namespace kyverno --for=condition=ready pod --all --timeout=180s
+
+.PHONY: dry-run-mapped-policies
+dry-run-mapped-policies:
+	@echo Server dry run of mapped policies... >&2
+	@bash .github/scripts/dry-run-mapped-policies.sh
