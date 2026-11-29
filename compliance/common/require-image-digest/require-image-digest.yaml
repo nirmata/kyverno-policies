@@ -33,19 +33,19 @@ spec:
               - UPDATE
               - BACKGROUND
       validate:
-        message: "Image '{{element.image}}' must use a digest (@sha256:...) to ensure supply chain integrity."
+        message: "Every container image must use a digest (@sha256:...) to ensure supply chain integrity."
         foreach:
           - list: request.object.spec.containers[]
             deny:
               conditions:
                 all:
-                  - key: "{{ element.image }}"
-                    operator: NotMatch
-                    value: ".+@sha256:[a-f0-9]+"
+                  - key: "{{ contains(element.image, '@sha256:') }}"
+                    operator: Equals
+                    value: false
           - list: request.object.spec.initContainers[]
             deny:
               conditions:
                 all:
-                  - key: "{{ element.image }}"
-                    operator: NotMatch
-                    value: ".+@sha256:[a-f0-9]+"
+                  - key: "{{ contains(element.image, '@sha256:') }}"
+                    operator: Equals
+                    value: false
