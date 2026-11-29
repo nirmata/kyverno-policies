@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tag-only
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.27
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: init-tag-only
+spec:
+  initContainers:
+  - name: init
+    image: busybox:1.36
+  containers:
+  - name: nginx
+    image: nginx@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: digest-pinned
+spec:
+  initContainers:
+  - name: init
+    image: busybox:1.36@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+  containers:
+  - name: nginx
+    image: nginx@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: malformed-digest
+spec:
+  containers:
+  - name: nginx
+    image: nginx@sha256:abc123

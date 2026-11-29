@@ -1,0 +1,16 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: require-pod-antiaffinity-policy
+spec:
+  steps:
+  - name: test-require-pod-antiaffinity
+    try:
+    - create:
+        file: ../require_pod_antiaffinity.yaml
+    - assert:
+        file: policy-assert.yaml
+    - apply:
+        file: pods.yaml
+    - assert:
+        file: report-assert.yaml

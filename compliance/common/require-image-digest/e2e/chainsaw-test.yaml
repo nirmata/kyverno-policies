@@ -1,0 +1,20 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: require-image-digest-policy
+spec:
+  steps:
+  - name: test-require-image-digest
+    try:
+    - apply:
+        file: ../require-image-digest.yaml
+    - assert:
+        file: policy-assert.yaml
+    - apply:
+        file: pods.yaml
+    - assert:
+        file: report-assert.yaml
+    - script:
+        content: kubectl debug -n $NAMESPACE pod/digest-pinned --image=busybox:1.36 --container=debug --profile=general -- true
+    - assert:
+        file: ephemeral-report-assert.yaml
