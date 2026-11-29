@@ -13,7 +13,7 @@ metadata:
       that the same image will be used on every deployment. Pinning container images to an
       immutable digest (@sha256:...) ensures that the exact image content cannot change,
       providing a key supply chain integrity control. This policy requires that all
-      container images (including init containers) specify a SHA256 digest.
+      container images (including init and ephemeral containers) specify a SHA256 digest.
 spec:
   validationFailureAction: Audit
   background: true
@@ -33,19 +33,26 @@ spec:
               - UPDATE
               - BACKGROUND
       validate:
-        message: "Image '{{element.image}}' must use a digest (@sha256:...) to ensure supply chain integrity."
+        message: "Every container image must use a digest (@sha256:...) to ensure supply chain integrity."
         foreach:
           - list: request.object.spec.containers[]
             deny:
               conditions:
                 all:
-                  - key: "{{ element.image }}"
-                    operator: NotMatch
-                    value: ".+@sha256:[a-f0-9]+"
+                  - key: "{{ regex_match('^.+@sha256:[a-f0-9]{64}$', element.image) }}"
+                    operator: Equals
+                    value: false
           - list: request.object.spec.initContainers[]
             deny:
               conditions:
                 all:
-                  - key: "{{ element.image }}"
-                    operator: NotMatch
-                    value: ".+@sha256:[a-f0-9]+"
+                  - key: "{{ regex_match('^.+@sha256:[a-f0-9]{64}$', element.image) }}"
+                    operator: Equals
+                    value: false
+          - list: request.object.spec.ephemeralContainers[]
+            deny:
+              conditions:
+                all:
+                  - key: "{{ regex_match('^.+@sha256:[a-f0-9]{64}$', element.image) }}"
+                    operator: Equals
+                    value: false
