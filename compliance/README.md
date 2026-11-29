@@ -163,7 +163,7 @@ The `nsa-cisa` bundle covers the [NSA/CISA Kubernetes Hardening Guide v1.2](http
 | Sec.1.4 | Pod Security | `disallow-capabilities`, `disallow-proc-mount`, `disallow-selinux`, `restrict-apparmor-profiles`, `restrict-seccomp`, `restrict-sysctls`, `disallow-capabilities-strict`, `restrict-seccomp-strict` |
 | Sec.1.5 | Privilege escalation | `disallow-privilege-escalation` |
 | Sec.1.6 | Secret protection | `restrict-secret-role-access`, `restrict-secrets-as-env-vars` |
-| Sec.2.1 | Network policy | `require-network-policy`, `disallow-host-ports`, `restrict-node-port` |
+| Sec.2.1 | Network policy | `require-network-policy` (background scan only), `disallow-host-ports`, `restrict-node-port` |
 | Sec.2.2 | TLS and ingress | `require-ingress-tls`, `disallow-empty-ingress-host` |
 | Sec.3.1 | RBAC | `restrict-cluster-admin-binding`, `restrict-pod-creation-access`, `restrict-binding-system-groups`, `restrict-clusterrole-nodesproxy`, `restrict-escalation-verbs-roles`, `restrict-wildcard-resources`, `disallow-default-namespace` |
 | Sec.3.2 | Service account tokens | `disable-automount-sa-token`, `restrict-automount-sa-token` |
@@ -190,6 +190,8 @@ kubectl apply -k compliance/cis/eks/
 kubectl get clusterpolicy -o name | xargs -I{} kubectl patch {} \
   --type=merge -p '{"spec":{"validationFailureAction":"Enforce"}}'
 ```
+
+> **Note:** `require-network-policy` in `cis/common/` sets `spec.admission: false`: a new Namespace cannot have a NetworkPolicy yet, so the policy reports from background scans only and does not block requests, even in `Enforce`.
 
 ## Shared Policy Libraries
 

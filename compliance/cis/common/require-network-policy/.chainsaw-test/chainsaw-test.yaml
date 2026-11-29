@@ -1,0 +1,19 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  creationTimestamp: null
+  name: require-network-policy
+spec:
+  steps:
+  - name: test-require-network-policy
+    try:
+    - apply:
+        file: ../require-network-policy.yaml
+    - assert:
+        file: chainsaw-policy-assert.yaml
+    - apply:
+        file: ns-good.yaml
+    - apply:
+        file: ns-bad.yaml
+    - assert:
+        file: report-assert.yaml
