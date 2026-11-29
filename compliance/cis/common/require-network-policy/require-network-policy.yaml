@@ -20,6 +20,8 @@ metadata:
       Without network policies, any pod can communicate with any other pod in the cluster,
       increasing the blast radius in the event of a compromise. This policy audits
       Namespaces that have no NetworkPolicy defined, excluding system namespaces.
+      Because it sets spec.admission to false, this policy reports from background scans only
+      and does not block requests, even in Enforce mode.
 spec:
   validationFailureAction: Audit
   background: true

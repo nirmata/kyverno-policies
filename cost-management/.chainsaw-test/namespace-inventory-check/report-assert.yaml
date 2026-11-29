@@ -1,0 +1,15 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: Namespace
+  name: nic-good-ns
+(results[?policy=='namespace-inventory-check' && rule=='resourcequotas'].result): [pass]
+(results[?policy=='namespace-inventory-check' && rule=='networkpolicies'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: Namespace
+  name: nic-bad-ns
+(results[?policy=='namespace-inventory-check' && rule=='resourcequotas'].result): [fail]
+(results[?policy=='namespace-inventory-check' && rule=='networkpolicies'].result): [fail]

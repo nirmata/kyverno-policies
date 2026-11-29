@@ -15,6 +15,8 @@ metadata:
       all the resources which are required for each Namespace can assist in determining
       compliance. This policy, expected to be run in background mode only, performs a Namespace
       check to ensure that all Namespaces have a ResourceQuota.
+      Because it sets spec.admission to false, this policy reports from background scans only
+      and does not block requests, even in Enforce mode.
       Additional rules may be written to extend the check for your needs. By default, background
       scans occur every one hour which may be changed with an additional container flag. Please
       see the installation documentation for details.
