@@ -1,0 +1,13 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: Namespace
+  name: rnp-good-ns
+(results[?policy=='require-network-policy'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: Namespace
+  name: rnp-bad-ns
+(results[?policy=='require-network-policy'].result): [fail]

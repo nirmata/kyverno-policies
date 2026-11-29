@@ -1,0 +1,19 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  creationTimestamp: null
+  name: namespace-inventory-check
+spec:
+  steps:
+  - name: test-namespace-inventory-check
+    try:
+    - apply:
+        file: ../../namespace-inventory-check.yaml
+    - assert:
+        file: chainsaw-policy-assert.yaml
+    - apply:
+        file: ns-good.yaml
+    - apply:
+        file: ns-bad.yaml
+    - assert:
+        file: report-assert.yaml
