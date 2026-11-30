@@ -1,0 +1,78 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: require-namespace-quota-legacy
+  labels:
+    vpol-migration: legacy
+spec:
+  steps:
+  - name: admission
+    try:
+    - apply:
+        file: ../../../multitenancy-benchmarks/require-namespace-quota/require-namespace-quota.yaml
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-namespace-quota
+          spec:
+            validationFailureAction: Enforce
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-namespace-quota
+          spec:
+            validationFailureAction: Enforce
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - sleep:
+        duration: 15s
+    - apply:
+        file: ../samples/good/good-resource-quota.yaml
+    - apply:
+        file: ../samples/bad/bad-resource-quota.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'require-namespace-quota')): true
+    - apply:
+        file: ../samples/bad/bad-quota-no-hard.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'require-namespace-quota')): true
+  - name: background
+    try:
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-namespace-quota
+          spec:
+            validationFailureAction: Audit
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-namespace-quota
+          spec:
+            validationFailureAction: Audit
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - apply:
+        file: ../samples/bad/bad-resource-quota.yaml
+    - apply:
+        file: ../samples/bad/bad-quota-no-hard.yaml
+    - assert:
+        file: ../samples/expected-reports.yaml

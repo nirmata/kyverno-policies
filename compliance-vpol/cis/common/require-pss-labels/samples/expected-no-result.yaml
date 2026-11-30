@@ -1,0 +1,20 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: Namespace
+  name: kube-system
+(length(results[?policy=='require-pss-labels' && result!='skip']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: Namespace
+  name: kube-public
+(length(results[?policy=='require-pss-labels' && result!='skip']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: Namespace
+  name: kube-node-lease
+(length(results[?policy=='require-pss-labels' && result!='skip']) > `0`): true

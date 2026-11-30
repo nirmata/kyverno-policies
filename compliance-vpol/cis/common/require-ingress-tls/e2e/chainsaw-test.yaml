@@ -1,0 +1,76 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: require-ingress-tls-new
+  labels:
+    vpol-migration: new
+spec:
+  steps:
+  - name: admission
+    try:
+    - apply:
+        file: ../require-ingress-tls.yaml
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: require-ingress-tls
+          spec:
+            validationActions: [Deny]
+    - assert:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: require-ingress-tls
+          spec:
+            validationActions: [Deny]
+          status:
+            conditionStatus:
+              ready: true
+    - sleep:
+        duration: 15s
+    - apply:
+        file: ../samples/good/ingress-with-tls.yaml
+    - apply:
+        file: ../samples/good/ingress-with-multiple-tls.yaml
+    - apply:
+        file: ../samples/bad/ingress-without-tls.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'require-ingress-tls')): true
+    - apply:
+        file: ../samples/bad/ingress-empty-tls.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'require-ingress-tls')): true
+  - name: background
+    try:
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: require-ingress-tls
+          spec:
+            validationActions: [Audit]
+    - assert:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: require-ingress-tls
+          spec:
+            validationActions: [Audit]
+          status:
+            conditionStatus:
+              ready: true
+    - apply:
+        file: ../samples/bad/ingress-without-tls.yaml
+    - apply:
+        file: ../samples/bad/ingress-empty-tls.yaml
+    - assert:
+        file: ../samples/expected-reports.yaml

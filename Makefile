@@ -4,6 +4,7 @@ K8S_VERSION          ?= $(shell kubectl version --short | grep -i server | cut -
 KIND_IMAGE           ?= kindest/node:$(K8S_VERSION)
 KIND_NAME            ?= kind
 USE_CONFIG           ?= standard
+VPOL_MIGRATION_SELECTOR := $(or $(VPOL_MIGRATION_SELECTOR),vpol-migration=new)
 
 TOOLS_DIR                          := $(PWD)/.tools
 KIND                               := $(TOOLS_DIR)/kind
@@ -39,8 +40,15 @@ test-chainsaw:
 
 .PHONY: test-chainsaw-exclude-cel
 test-chainsaw-exclude-cel:  
-	@echo Running chainsaw tests by excluding CEL folders... >&2
-	@chainsaw test --config .chainsaw-config.yaml --exclude-test-regex 'chainsaw/.*-cel'
+	@echo Running chainsaw tests, excluding CEL folders and vpol-migration tests... >&2
+	@chainsaw test --config .chainsaw-config.yaml --exclude-test-regex 'chainsaw/.*-cel' --selector '!vpol-migration'
+
+.PHONY: test-chainsaw-vpol-migration
+test-chainsaw-vpol-migration:
+	@echo "Running ValidatingPolicy migration tests for selector '$(VPOL_MIGRATION_SELECTOR)'..." >&2
+	@out=$$(chainsaw test --config .chainsaw-config.yaml --selector '$(VPOL_MIGRATION_SELECTOR)' 2>&1); \
+	rc=$$?; printf '%s\n' "$$out"; [ $$rc -eq 0 ] || exit $$rc; \
+	printf '%s\n' "$$out" | grep -q -E 'Passed +tests [1-9]' || { echo "no test matched selector '$(VPOL_MIGRATION_SELECTOR)'" >&2; exit 1; }
 
 .PHONY: test-chainsaw-core-policies
 test-chainsaw-core-policies:
@@ -66,6 +74,14 @@ kind-deploy-kyverno: $(HELM)
 	@$(HELM) repo add nirmata https://nirmata.github.io/kyverno-charts
 	@$(HELM) repo update
 	@$(HELM) install kyverno nirmata/kyverno -n kyverno --create-namespace --version=$(N4K_VERSION)
+
+## Deploy upstream Kyverno (KYVERNO_CHART_VERSION is the kyverno/kyverno chart version, not the Kyverno version)
+.PHONY: kind-deploy-kyverno-upstream
+kind-deploy-kyverno-upstream: $(HELM)
+	@echo Install upstream kyverno chart... >&2
+	@$(HELM) repo add kyverno https://kyverno.github.io/kyverno/
+	@$(HELM) repo update
+	@$(HELM) install kyverno kyverno/kyverno -n kyverno --create-namespace --version=$(KYVERNO_CHART_VERSION)
 
 ## Check Kyverno status 
 .PHONY: wait-for-kyverno

@@ -1,0 +1,34 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: Namespace
+  name: ns-with-baseline
+(results[?policy=='require-pss-labels'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: Namespace
+  name: ns-with-restricted
+(results[?policy=='require-pss-labels'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: Namespace
+  name: ns-without-pss
+(results[?policy=='require-pss-labels'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: Namespace
+  name: ns-with-wrong-label
+(results[?policy=='require-pss-labels'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: Namespace
+  name: default
+(results[?policy=='require-pss-labels'].result): [fail]

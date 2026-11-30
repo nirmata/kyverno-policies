@@ -1,0 +1,20 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: ResourceQuota
+  name: restricted-resources
+(results[?policy=='require-quota-for-all-objects'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: ResourceQuota
+  name: bad-restricted-resources
+(results[?policy=='require-quota-for-all-objects'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: ResourceQuota
+  name: quota-to-update
+(results[?policy=='require-quota-for-all-objects'].result): [fail]

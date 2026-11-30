@@ -1,0 +1,74 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: require-quota-for-all-objects-legacy
+  labels:
+    vpol-migration: legacy
+spec:
+  steps:
+  - name: admission
+    try:
+    - apply:
+        file: ../../../multitenancy-benchmarks/require-quota-for-all-objects/require-quota-for-all-objects.yaml
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-quota-for-all-objects
+          spec:
+            validationFailureAction: Enforce
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-quota-for-all-objects
+          spec:
+            validationFailureAction: Enforce
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - sleep:
+        duration: 15s
+    - apply:
+        file: ../samples/good/restricted-resources.yaml
+    - apply:
+        file: ../samples/good/quota-to-update.yaml
+    - update:
+        file: ../samples/update/quota-to-update.yaml
+    - apply:
+        file: ../samples/bad/bad-restricted-resources.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'require-quota-for-all-objects')): true
+  - name: background
+    try:
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-quota-for-all-objects
+          spec:
+            validationFailureAction: Audit
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-quota-for-all-objects
+          spec:
+            validationFailureAction: Audit
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - apply:
+        file: ../samples/bad/bad-restricted-resources.yaml
+    - assert:
+        file: ../samples/expected-reports.yaml

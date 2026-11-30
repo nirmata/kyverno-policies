@@ -1,0 +1,20 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-namespace-quota
+  annotations:
+    policies.kyverno.io/minversion: "1.17.0"
+spec:
+  validationActions: [Audit]
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["resourcequotas"]
+  validations:
+  - expression: "['cpu', 'ephemeral-storage', 'memory'].all(k, k in object.?spec.?hard.orValue({}))"
+    message: "Resource quotas for essential resources (CPU, ephemeral storage, and memory) are not properly configured for the tenant namespace"

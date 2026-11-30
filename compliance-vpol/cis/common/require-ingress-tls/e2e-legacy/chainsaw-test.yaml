@@ -1,0 +1,80 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: require-ingress-tls-legacy
+  labels:
+    vpol-migration: legacy
+spec:
+  steps:
+  - name: admission
+    try:
+    - apply:
+        file: ../../../../../compliance/cis/common/require-ingress-tls/require-ingress-tls.yaml
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-ingress-tls
+          spec:
+            validationFailureAction: Enforce
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-ingress-tls
+          spec:
+            validationFailureAction: Enforce
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - sleep:
+        duration: 15s
+    - apply:
+        file: ../samples/good/ingress-with-tls.yaml
+    - apply:
+        file: ../samples/good/ingress-with-multiple-tls.yaml
+    - apply:
+        file: ../samples/bad/ingress-without-tls.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'require-ingress-tls')): true
+    - apply:
+        file: ../samples/bad/ingress-empty-tls.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'require-ingress-tls')): true
+  - name: background
+    try:
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-ingress-tls
+          spec:
+            validationFailureAction: Audit
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-ingress-tls
+          spec:
+            validationFailureAction: Audit
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - apply:
+        file: ../samples/bad/ingress-without-tls.yaml
+    - apply:
+        file: ../samples/bad/ingress-empty-tls.yaml
+    - assert:
+        file: ../samples/expected-reports.yaml

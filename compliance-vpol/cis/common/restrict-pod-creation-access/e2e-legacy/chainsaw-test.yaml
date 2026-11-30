@@ -1,0 +1,100 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-pod-creation-access-legacy
+  labels:
+    vpol-migration: legacy
+spec:
+  steps:
+  - name: admission
+    try:
+    - apply:
+        file: ../../reports-controller-rbac.yaml
+    - apply:
+        file: ../../../../../compliance/cis/common/restrict-pod-creation-access/restrict-pod-creation-access.yaml
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-pod-creation-access
+          spec:
+            validationFailureAction: Enforce
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-pod-creation-access
+          spec:
+            validationFailureAction: Enforce
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - sleep:
+        duration: 15s
+    - apply:
+        file: ../samples/good/ok-pod-reader.yaml
+    - apply:
+        file: ../samples/good/ok-deployment-manager.yaml
+    - apply:
+        file: ../samples/good/ok-role-pod-reader.yaml
+    - apply:
+        file: ../samples/bad/bad-pod-creator.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-pod-creation-access')): true
+    - apply:
+        file: ../samples/bad/bad-all-wildcard.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-pod-creation-access')): true
+    - apply:
+        file: ../samples/bad/bad-role-pod-creator.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-pod-creation-access')): true
+    - apply:
+        file: ../samples/bad/bad-cross-rule-pods.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-pod-creation-access')): true
+  - name: background
+    try:
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-pod-creation-access
+          spec:
+            validationFailureAction: Audit
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-pod-creation-access
+          spec:
+            validationFailureAction: Audit
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - apply:
+        file: ../samples/bad/bad-pod-creator.yaml
+    - apply:
+        file: ../samples/bad/bad-all-wildcard.yaml
+    - apply:
+        file: ../samples/bad/bad-role-pod-creator.yaml
+    - apply:
+        file: ../samples/bad/bad-cross-rule-pods.yaml
+    - assert:
+        file: ../samples/expected-reports.yaml

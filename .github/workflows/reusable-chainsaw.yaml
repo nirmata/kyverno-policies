@@ -10,8 +10,30 @@ on:
         required: true
         type: string
       n4k_chart_version:
-        required: true
+        description: 'Nirmata Kyverno chart version; ignored when kyverno_chart_version is set'
+        required: false
         type: string
+        default: ''
+      kyverno_chart_version:
+        description: 'Upstream kyverno/kyverno chart version; installs upstream Kyverno instead of the Nirmata chart and skips the Kyverno CLI install'
+        required: false
+        type: string
+        default: ''
+      vpol_migration_selector:
+        description: 'Chainsaw label selector for test-chainsaw-vpol-migration (e.g. vpol-migration=new)'
+        required: false
+        type: string
+        default: ''
+      unserved_skip_ok:
+        description: 'Skip, without failing, mapped policy files whose apiVersion the cluster does not serve (Kyverno before 1.17 has no policies.kyverno.io/v1)'
+        required: false
+        type: boolean
+        default: false
+      legacy_refusal_ok:
+        description: 'List refused kyverno.io policies in the dry run without failing (Kyverno 1.20+ refuses them)'
+        required: false
+        type: boolean
+        default: false
       kyverno_policies_branch:
         required: false
         type: string
@@ -46,11 +68,13 @@ jobs:
           go-version: 'stable'
 
       - name: Install Kyverno CLI
+        if: ${{ inputs.kyverno_chart_version == '' }}
         uses: kyverno/action-install-cli@fcee92fca5c883169ef9927acf543e0b5fc58289  # v0.2.0
         with:
           release: v1.14.2
 
       - name: Check Kyverno CLI install
+        if: ${{ inputs.kyverno_chart_version == '' }}
         run: kyverno version
 
       - name: Prepare environment
@@ -60,7 +84,11 @@ jobs:
 
       - name: Install kyverno
         run: |
-          N4K_VERSION=${{ inputs.n4k_chart_version }} make kind-deploy-kyverno
+          if [ -n "${{ inputs.kyverno_chart_version }}" ]; then
+            KYVERNO_CHART_VERSION=${{ inputs.kyverno_chart_version }} make kind-deploy-kyverno-upstream
+          else
+            N4K_VERSION=${{ inputs.n4k_chart_version }} make kind-deploy-kyverno
+          fi
         working-directory: kyverno-policies
 
       - name: Check Kyverno status
@@ -70,6 +98,9 @@ jobs:
       - name: Server dry run of mapped policies
         if: ${{ inputs.dry_run_mapped_policies }}
         run: make dry-run-mapped-policies
+        env:
+          LEGACY_REFUSAL_OK: ${{ inputs.legacy_refusal_ok }}
+          UNSERVED_SKIP_OK: ${{ inputs.unserved_skip_ok }}
         working-directory: kyverno-policies
 
       - name: Install chainsaw
@@ -82,4 +113,6 @@ jobs:
         run: |
           set -e
           make ${{ inputs.chainsaw_target }}
+        env:
+          VPOL_MIGRATION_SELECTOR: ${{ inputs.vpol_migration_selector }}
         working-directory: kyverno-policies

@@ -1,0 +1,20 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRoleBinding
+  name: ok-user-admin-binding
+(results[?policy=='restrict-cluster-admin-binding'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRoleBinding
+  name: bad-sa-admin-binding
+(results[?policy=='restrict-cluster-admin-binding'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRoleBinding
+  name: bad-mixed-subjects-binding
+(results[?policy=='restrict-cluster-admin-binding'].result): [fail]

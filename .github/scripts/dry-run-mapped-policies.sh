@@ -37,10 +37,22 @@ until out=$(kubectl create --dry-run=server -f "$canary" 2>&1); grep -qF "$denie
 done
 echo "policy webhook live: canary refused"
 
-refused=0
+# A file whose apiVersion this cluster does not serve fails unless UNSERVED_SKIP_OK=true; with LEGACY_REFUSAL_OK=true, refused kyverno.io files are listed, not failed.
+served=$(kubectl api-versions)
+refused=0 skipped=0 legacy=0
 for f in "${files[@]}"; do
-  if out=$(kubectl create --dry-run=server -f "$f" 2>&1); then
+  api=$(yq 'select(document_index == 0) | .apiVersion' "$f")
+  if ! grep -qxF "$api" <<<"$served" && [ "${UNSERVED_SKIP_OK:-false}" = true ]; then
+    echo "SKIP $f ($api not served)"
+    skipped=$((skipped + 1))
+  elif ! grep -qxF "$api" <<<"$served"; then
+    echo "FAIL $f ($api not served)"
+    refused=$((refused + 1))
+  elif out=$(kubectl create --dry-run=server -f "$f" 2>&1); then
     echo "PASS $f"
+  elif [ "${LEGACY_REFUSAL_OK:-false}" = true ] && [[ $api == kyverno.io/* ]]; then
+    echo "LEGACY-REFUSED $f"
+    legacy=$((legacy + 1))
   else
     echo "FAIL $f"
     sed 's/^/    /' <<<"$out"
@@ -50,5 +62,5 @@ done
 
 image=$(kubectl -n kyverno get deploy kyverno-admission-controller \
   -o jsonpath='{.spec.template.spec.containers[0].image}' 2>/dev/null || echo "unknown Kyverno image")
-echo "$refused of ${#files[@]} mapped policy files refused on $image"
+echo "$refused of ${#files[@]} mapped policy files failed on $image ($skipped skipped, $legacy legacy refusals allowed)"
 [ "$refused" -eq 0 ]

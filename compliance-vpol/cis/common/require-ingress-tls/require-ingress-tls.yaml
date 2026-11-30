@@ -1,0 +1,38 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-ingress-tls
+  annotations:
+    policies.kyverno.io/title: Require TLS for Ingress Resources
+    policies.kyverno.io/category: CIS EKS Benchmark - 5.4.4
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/subject: Ingress
+    policies.kyverno.io/description: >-
+      CIS EKS Benchmark 5.4.4: Use HTTPS (TLS) for load balancers.
+      All Ingress resources must specify TLS configuration to ensure
+      traffic is encrypted in transit. Unencrypted HTTP Ingresses expose
+      sensitive data to interception and violate transport security
+      requirements. Configure spec.tls with a valid secretName to enable
+      TLS termination at the Ingress layer.
+    policies.kyverno.io/minversion: "1.17.0"
+    policies.kyverno.io/standards: "cis-eks,cis-kubernetes,cis-aks,cis-gke,pci-dss,nsa-cisa,nist-800-53"
+    policies.nirmata.io/nsa-cisa-control: "Sec.2.2"
+    policies.nirmata.io/nist-800-53-control: "SC-8,AC-17"
+    policies.nirmata.io/cis-eks-control: "5.4.4"
+spec:
+  validationActions: [Audit]
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ["networking.k8s.io"]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["ingresses"]
+  validations:
+  - expression: "object.?spec.?tls.orValue([]).size() > 0"
+    message: >-
+      Ingress must configure TLS (spec.tls must contain at least one entry).
+      Add a spec.tls block with a secretName referencing a TLS Secret.
+      See CIS EKS Benchmark 5.4.4.
