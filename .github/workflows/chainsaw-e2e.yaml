@@ -22,4 +22,31 @@ jobs:
       n4k_chart_version: ${{ matrix.n4k-chart-version }}
       chainsaw_target: test-chainsaw-exclude-cel
       dry_run_mapped_policies: true
+      unserved_skip_ok: true
+      kyverno_policies_branch: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
+
+  # Upstream Kyverno arms: the vpol-migration tests and the mapped-policy dry run; compliance-vpol/README.md has the version range.
+  chainsaw-e2e-upstream:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - kyverno-chart-version: 3.7.2   # Kyverno v1.17.2
+          selector: vpol-migration=new
+          legacy-refusal-ok: false
+        - kyverno-chart-version: 3.9.2   # Kyverno v1.19.2
+          selector: vpol-migration in (new,legacy)
+          legacy-refusal-ok: false
+        - kyverno-chart-version: 3.10.0  # Kyverno v1.20.0
+          selector: vpol-migration=new
+          legacy-refusal-ok: true
+
+    uses: ./.github/workflows/reusable-chainsaw.yaml
+    with:
+      k8s_version: v1.33.1
+      kyverno_chart_version: ${{ matrix.kyverno-chart-version }}
+      chainsaw_target: test-chainsaw-vpol-migration
+      vpol_migration_selector: ${{ matrix.selector }}
+      dry_run_mapped_policies: true
+      legacy_refusal_ok: ${{ matrix.legacy-refusal-ok }}
       kyverno_policies_branch: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}

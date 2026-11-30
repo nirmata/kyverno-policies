@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: restricted-resources
+spec:
+  hard:
+    pods: "10"
+    services: "5"
+    replicationcontrollers: "3"
+    resourcequotas: "5"
+    secrets: "20"
+    configmaps: "15"
+    persistentvolumeclaims: "5"
+    services.nodeports: "23"
+    services.loadbalancers: "23"

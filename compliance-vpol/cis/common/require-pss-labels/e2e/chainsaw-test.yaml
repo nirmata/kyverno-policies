@@ -1,0 +1,78 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: require-pss-labels-new
+  labels:
+    vpol-migration: new
+spec:
+  steps:
+  - name: admission
+    try:
+    - apply:
+        file: ../require-pss-labels.yaml
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: require-pss-labels
+          spec:
+            validationActions: [Deny]
+    - assert:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: require-pss-labels
+          spec:
+            validationActions: [Deny]
+          status:
+            conditionStatus:
+              ready: true
+    - sleep:
+        duration: 15s
+    - apply:
+        file: ../samples/good/ns-with-baseline.yaml
+    - apply:
+        file: ../samples/good/ns-with-restricted.yaml
+    - apply:
+        file: ../samples/bad/ns-without-pss.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'require-pss-labels')): true
+    - apply:
+        file: ../samples/bad/ns-with-wrong-label.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'require-pss-labels')): true
+  - name: background
+    try:
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: require-pss-labels
+          spec:
+            validationActions: [Audit]
+    - assert:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: require-pss-labels
+          spec:
+            validationActions: [Audit]
+          status:
+            conditionStatus:
+              ready: true
+    - apply:
+        file: ../samples/bad/ns-without-pss.yaml
+    - apply:
+        file: ../samples/bad/ns-with-wrong-label.yaml
+    - assert:
+        file: ../samples/expected-reports.yaml
+    - error:
+        file: ../samples/expected-no-result.yaml

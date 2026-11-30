@@ -1,0 +1,27 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Ingress
+  name: ingress-with-tls
+(results[?policy=='require-ingress-tls'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Ingress
+  name: ingress-with-multiple-tls
+(results[?policy=='require-ingress-tls'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Ingress
+  name: ingress-without-tls
+(results[?policy=='require-ingress-tls'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Ingress
+  name: ingress-empty-tls
+(results[?policy=='require-ingress-tls'].result): [fail]

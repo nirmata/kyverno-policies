@@ -1,0 +1,100 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-secret-role-access-legacy
+  labels:
+    vpol-migration: legacy
+spec:
+  steps:
+  - name: admission
+    try:
+    - apply:
+        file: ../../reports-controller-rbac.yaml
+    - apply:
+        file: ../../../../../compliance/cis/common/restrict-secret-role-access/restrict-secret-role-access.yaml
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-secret-role-access
+          spec:
+            validationFailureAction: Enforce
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-secret-role-access
+          spec:
+            validationFailureAction: Enforce
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - sleep:
+        duration: 15s
+    - apply:
+        file: ../samples/good/ok-pod-reader.yaml
+    - apply:
+        file: ../samples/good/ok-secret-getter.yaml
+    - apply:
+        file: ../samples/good/ok-role-secret-getter.yaml
+    - apply:
+        file: ../samples/bad/bad-secret-wildcard.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-secret-role-access')): true
+    - apply:
+        file: ../samples/bad/bad-all-resources-wildcard.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-secret-role-access')): true
+    - apply:
+        file: ../samples/bad/bad-role-secret-wildcard.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-secret-role-access')): true
+    - apply:
+        file: ../samples/bad/bad-cross-rule-secrets.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-secret-role-access')): true
+  - name: background
+    try:
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-secret-role-access
+          spec:
+            validationFailureAction: Audit
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-secret-role-access
+          spec:
+            validationFailureAction: Audit
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - apply:
+        file: ../samples/bad/bad-secret-wildcard.yaml
+    - apply:
+        file: ../samples/bad/bad-all-resources-wildcard.yaml
+    - apply:
+        file: ../samples/bad/bad-role-secret-wildcard.yaml
+    - apply:
+        file: ../samples/bad/bad-cross-rule-secrets.yaml
+    - assert:
+        file: ../samples/expected-reports.yaml

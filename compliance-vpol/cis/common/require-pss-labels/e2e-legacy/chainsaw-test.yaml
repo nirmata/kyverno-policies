@@ -1,0 +1,82 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: require-pss-labels-legacy
+  labels:
+    vpol-migration: legacy
+spec:
+  steps:
+  - name: admission
+    try:
+    - apply:
+        file: ../../../../../compliance/cis/common/require-pss-labels/require-pss-labels.yaml
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-pss-labels
+          spec:
+            validationFailureAction: Enforce
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-pss-labels
+          spec:
+            validationFailureAction: Enforce
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - sleep:
+        duration: 15s
+    - apply:
+        file: ../samples/good/ns-with-baseline.yaml
+    - apply:
+        file: ../samples/good/ns-with-restricted.yaml
+    - apply:
+        file: ../samples/bad/ns-without-pss.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'require-pss-labels')): true
+    - apply:
+        file: ../samples/bad/ns-with-wrong-label.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'require-pss-labels')): true
+  - name: background
+    try:
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-pss-labels
+          spec:
+            validationFailureAction: Audit
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-pss-labels
+          spec:
+            validationFailureAction: Audit
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - apply:
+        file: ../samples/bad/ns-without-pss.yaml
+    - apply:
+        file: ../samples/bad/ns-with-wrong-label.yaml
+    - assert:
+        file: ../samples/expected-reports.yaml
+    - error:
+        file: ../samples/expected-no-result.yaml

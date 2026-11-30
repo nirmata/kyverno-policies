@@ -1,0 +1,80 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-cluster-admin-binding-new
+  labels:
+    vpol-migration: new
+spec:
+  steps:
+  - name: admission
+    try:
+    - apply:
+        file: ../../reports-controller-rbac.yaml
+    - apply:
+        file: ../restrict-cluster-admin-binding.yaml
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-cluster-admin-binding
+          spec:
+            validationActions: [Deny]
+    - assert:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-cluster-admin-binding
+          spec:
+            validationActions: [Deny]
+          status:
+            conditionStatus:
+              ready: true
+    - sleep:
+        duration: 15s
+    - apply:
+        file: ../samples/good/ok-user-admin-binding.yaml
+    - apply:
+        file: ../samples/skip/ok-view-binding.yaml
+    - apply:
+        file: ../samples/bad/bad-sa-admin-binding.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-cluster-admin-binding')): true
+    - apply:
+        file: ../samples/bad/bad-mixed-subjects-binding.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-cluster-admin-binding')): true
+  - name: background
+    try:
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-cluster-admin-binding
+          spec:
+            validationActions: [Audit]
+    - assert:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-cluster-admin-binding
+          spec:
+            validationActions: [Audit]
+          status:
+            conditionStatus:
+              ready: true
+    - apply:
+        file: ../samples/bad/bad-sa-admin-binding.yaml
+    - apply:
+        file: ../samples/bad/bad-mixed-subjects-binding.yaml
+    - assert:
+        file: ../samples/expected-reports.yaml
+    - error:
+        file: ../samples/expected-no-result.yaml

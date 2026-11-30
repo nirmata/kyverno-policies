@@ -1,0 +1,48 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-pod-reader
+(results[?policy=='restrict-secret-role-access'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-secret-getter
+(results[?policy=='restrict-secret-role-access'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Role
+  name: ok-role-secret-getter
+(results[?policy=='restrict-secret-role-access'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-secret-wildcard
+(results[?policy=='restrict-secret-role-access'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-all-resources-wildcard
+(results[?policy=='restrict-secret-role-access'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Role
+  name: bad-role-secret-wildcard
+(results[?policy=='restrict-secret-role-access'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-cross-rule-secrets
+(results[?policy=='restrict-secret-role-access'].result): [fail]

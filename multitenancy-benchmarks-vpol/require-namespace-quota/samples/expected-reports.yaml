@@ -1,0 +1,20 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: ResourceQuota
+  name: good-resource-quota
+(results[?policy=='require-namespace-quota'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: ResourceQuota
+  name: bad-resource-quota
+(results[?policy=='require-namespace-quota'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: ResourceQuota
+  name: bad-quota-no-hard
+(results[?policy=='require-namespace-quota'].result): [fail]

@@ -49,6 +49,7 @@ policies:
 
   restrict-cluster-admin-binding:
     path: compliance/cis/common/restrict-cluster-admin-binding/
+    vpol_path:      compliance-vpol/cis/common/restrict-cluster-admin-binding/
     cluster_scoped: true
     standards:      [cis-eks, cis-kubernetes, cis-aks, cis-gke, soc2, iso27001, nsa-cisa, nist-800-53, rbi]
     cis-eks:        ["4.1.1"]
@@ -63,6 +64,7 @@ policies:
 
   restrict-secret-role-access:
     path: compliance/cis/common/restrict-secret-role-access/
+    vpol_path:      compliance-vpol/cis/common/restrict-secret-role-access/
     cluster_scoped: true
     standards:      [cis-eks, cis-kubernetes, cis-aks, cis-gke, soc2, nsa-cisa, nist-800-53, rbi]
     cis-eks:        ["4.1.2"]
@@ -76,6 +78,7 @@ policies:
 
   restrict-pod-creation-access:
     path: compliance/cis/common/restrict-pod-creation-access/
+    vpol_path:      compliance-vpol/cis/common/restrict-pod-creation-access/
     cluster_scoped: true
     standards:      [cis-eks, cis-kubernetes, cis-aks, cis-gke, soc2, nsa-cisa, nist-800-53, rbi]
     cis-eks:        ["4.1.4"]
@@ -101,6 +104,7 @@ policies:
 
   require-pss-labels:
     path: compliance/cis/common/require-pss-labels/
+    vpol_path:      compliance-vpol/cis/common/require-pss-labels/
     cluster_scoped: true  # matches Namespace (cluster-scoped resource); must run in cluster-wide scan pass
     standards:      [cis-eks, cis-kubernetes, cis-aks, cis-gke, nsa-cisa, nist-800-53, rbi]
     cis-kubernetes: ["5.2.1"]
@@ -111,6 +115,7 @@ policies:
 
   require-ingress-tls:
     path: compliance/cis/common/require-ingress-tls/
+    vpol_path:      compliance-vpol/cis/common/require-ingress-tls/
     standards:      [cis-eks, cis-kubernetes, cis-aks, cis-gke, soc2, pci-dss, nsa-cisa, nist-800-53, rbi]
     cis-eks:        ["5.4.4"]
     cis-aks:        ["5.4.5"]
@@ -609,11 +614,13 @@ policies:
 
   require-namespace-quota:
     path: multitenancy-benchmarks/require-namespace-quota/
+    vpol_path:      multitenancy-benchmarks-vpol/require-namespace-quota/
     standards:      [rbi]
     rbi:            ["ITGRC.11(a)", "ITGRC.11(b)"]
 
   require-quota-for-all-objects:
     path: multitenancy-benchmarks/require-quota-for-all-objects/
+    vpol_path:      multitenancy-benchmarks-vpol/require-quota-for-all-objects/
     standards:      [rbi]
     rbi:            ["ITGRC.11(a)", "ITGRC.11(b)"]
 
