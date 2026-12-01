@@ -11,14 +11,19 @@ Use kustomize to install the policies.
 kubectl apply -k .
 ```
 
+These are Kyverno CEL policies (`policies.kyverno.io/v1alpha1`): five `ValidatingPolicy` and one `MutatingPolicy` (`disable-automount-sa-token`). They need Kyverno 1.15 or later, and replace the `ClusterPolicy` versions in `rbac-best-practices`, which Kyverno 1.20 no longer enforces.
+
 Verify if policies are installed
 ```sh
-kubectl get cpol
-NAME                              BACKGROUND   VALIDATE ACTION   READY
-disable-automount-sa-token        true         audit             true
-restrict-automount-sa-token       true         audit             true
-restrict-binding-system-groups    true         audit             true
-restrict-clusterrole-nodesproxy   true         audit             true
-restrict-escalation-verbs-roles   true         audit             true
-restrict-wildcard-resources       true         audit             true
+kubectl get validatingpolicies.policies.kyverno.io
+NAME                              ...   READY
+restrict-automount-sa-token             true
+restrict-binding-system-groups          true
+restrict-clusterrole-nodesproxy         true
+restrict-escalation-verbs-roles         true
+restrict-wildcard-resources             true
+
+kubectl get mutatingpolicies.policies.kyverno.io
+NAME                         ...   READY
+disable-automount-sa-token         true
 ```
