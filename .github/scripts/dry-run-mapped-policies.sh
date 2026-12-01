@@ -37,16 +37,25 @@ until out=$(kubectl create --dry-run=server -f "$canary" 2>&1); grep -qF "$denie
 done
 echo "policy webhook live: canary refused"
 
-# A file whose apiVersion this cluster does not serve fails unless UNSERVED_SKIP_OK=true; with LEGACY_REFUSAL_OK=true, refused kyverno.io files are listed, not failed.
-served=$(kubectl api-versions)
+# A file whose apiVersion and kind this cluster does not serve (e.g. MutatingPolicy on N4K < 1.15, which serves
+# policies.kyverno.io/v1alpha1 only for ValidatingPolicy) fails unless UNSERVED_SKIP_OK=true; with LEGACY_REFUSAL_OK=true,
+# refused kyverno.io files are listed, not failed.
+# Served "group/version/Kind" of every version the files use (kubectl api-resources lists only preferred versions).
+served=""
+while IFS= read -r gv; do
+  if [ "$gv" = v1 ]; then url=/api/v1; else url=/apis/$gv; fi
+  kinds=$(kubectl get --raw "$url" 2>/dev/null | yq -p json '.resources[] | select(.name | contains("/") | not) | .kind') || continue
+  served+=$(sed "s|^|$gv/|" <<<"$kinds")$'\n'
+done < <(for f in "${files[@]}"; do yq 'select(document_index == 0) | .apiVersion' "$f"; done | sort -u)
 refused=0 skipped=0 legacy=0
 for f in "${files[@]}"; do
   api=$(yq 'select(document_index == 0) | .apiVersion' "$f")
-  if ! grep -qxF "$api" <<<"$served" && [ "${UNSERVED_SKIP_OK:-false}" = true ]; then
-    echo "SKIP $f ($api not served)"
+  kind=$(yq 'select(document_index == 0) | .kind' "$f")
+  if ! grep -qxF "$api/$kind" <<<"$served" && [ "${UNSERVED_SKIP_OK:-false}" = true ]; then
+    echo "SKIP $f ($api $kind not served)"
     skipped=$((skipped + 1))
-  elif ! grep -qxF "$api" <<<"$served"; then
-    echo "FAIL $f ($api not served)"
+  elif ! grep -qxF "$api/$kind" <<<"$served"; then
+    echo "FAIL $f ($api $kind not served)"
     refused=$((refused + 1))
   elif out=$(kubectl create --dry-run=server -f "$f" 2>&1); then
     echo "PASS $f"
