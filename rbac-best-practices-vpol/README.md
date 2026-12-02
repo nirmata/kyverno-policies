@@ -13,6 +13,8 @@ kubectl apply -k .
 
 These are Kyverno CEL policies (`policies.kyverno.io/v1alpha1`): five `ValidatingPolicy` and one `MutatingPolicy` (`disable-automount-sa-token`). They need Kyverno 1.15 or later, and replace the `ClusterPolicy` versions in `rbac-best-practices`, which Kyverno 1.20 no longer enforces.
 
+The kustomization also installs the ClusterRole `kyverno:reports-controller:rbac-best-practices-vpol` (`reports-rbac/`): read-only access to Roles, ClusterRoles, RoleBindings and ClusterRoleBindings, labelled `rbac.kyverno.io/aggregate-to-reports-controller: "true"` so Kyverno adds it to its reports controller. Kyverno's default reports controller permissions exclude RBAC objects; without the role four of the ValidatingPolicies stay `READY false` (`RBACPermissionsGranted=False`, "missing permissions") and are not background-scanned, although they are still enforced at admission. Applying it needs permission to create ClusterRoles. The Nirmata Kyverno Operator applies it from a PolicySet only with `policySet.allowReportsRbac=true`; otherwise it skips the role and the operator's Helm chart creates an equivalent one for the built-in `rbac-best-practices-cel` policy set.
+
 Verify if policies are installed
 ```sh
 kubectl get validatingpolicies.policies.kyverno.io
