@@ -1,0 +1,7 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  apiVersion: rbac.authorization.k8s.io/v1
+  kind: ClusterRole
+  name: reports-rbac-e2e-wildcard
+(results[?policy=='restrict-wildcard-resources'].result): [fail]

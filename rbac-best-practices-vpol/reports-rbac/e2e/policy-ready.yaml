@@ -1,0 +1,8 @@
+apiVersion: policies.kyverno.io/v1alpha1
+kind: ValidatingPolicy
+metadata:
+  name: restrict-wildcard-resources
+status:
+  conditionStatus:
+    ready: true
+    (conditions[?type=='RBACPermissionsGranted'].status): ["True"]
