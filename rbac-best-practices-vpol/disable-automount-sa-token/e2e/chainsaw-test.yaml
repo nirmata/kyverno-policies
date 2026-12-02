@@ -3,6 +3,8 @@ kind: Test
 metadata:
   creationTimestamp: null
   name: disable-automount-sa-token-policy
+  labels:
+    vpol-migration: new
 spec:
   steps:
   - name: step-01

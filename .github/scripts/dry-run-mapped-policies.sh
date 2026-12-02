@@ -37,16 +37,38 @@ until out=$(kubectl create --dry-run=server -f "$canary" 2>&1); grep -qF "$denie
 done
 echo "policy webhook live: canary refused"
 
-# A file whose apiVersion this cluster does not serve fails unless UNSERVED_SKIP_OK=true; with LEGACY_REFUSAL_OK=true, refused kyverno.io files are listed, not failed.
-served=$(kubectl api-versions)
+# A file whose apiVersion and kind this cluster does not serve (e.g. MutatingPolicy on N4K < 1.15, which serves
+# policies.kyverno.io/v1alpha1 only for ValidatingPolicy) fails unless UNSERVED_SKIP_OK=true; with LEGACY_REFUSAL_OK=true,
+# refused kyverno.io files are listed, not failed.
+# Served "group/version/Kind" of every version the files use (kubectl api-resources lists only preferred versions).
+served=""
+while IFS= read -r gv; do
+  if [ "$gv" = v1 ]; then url=/api/v1; else url=/apis/$gv; fi
+  # A version the cluster does not serve is NotFound; any other failure is retried, then warned about, so a flaky
+  # discovery call is visible instead of quietly turning into SKIPs.
+  for attempt in 1 2 3; do
+    raw=$(kubectl get --raw "$url" 2>&1) && break
+    grep -q NotFound <<<"$raw" && break
+    sleep 2
+  done
+  if grep -q NotFound <<<"$raw"; then
+    echo "INFO: $gv is not served by this cluster"
+    continue
+  elif ! kinds=$(yq -p json '.resources[] | select(.name | contains("/") | not) | .kind' <<<"$raw" 2>&1); then
+    echo "WARNING: discovery of $gv failed after $attempt attempts; its files count as not served: $raw" >&2
+    continue
+  fi
+  served+=$(sed "s|^|$gv/|" <<<"$kinds")$'\n'
+done < <(for f in "${files[@]}"; do yq 'select(document_index == 0) | .apiVersion' "$f"; done | sort -u)
 refused=0 skipped=0 legacy=0
 for f in "${files[@]}"; do
   api=$(yq 'select(document_index == 0) | .apiVersion' "$f")
-  if ! grep -qxF "$api" <<<"$served" && [ "${UNSERVED_SKIP_OK:-false}" = true ]; then
-    echo "SKIP $f ($api not served)"
+  kind=$(yq 'select(document_index == 0) | .kind' "$f")
+  if ! grep -qxF "$api/$kind" <<<"$served" && [ "${UNSERVED_SKIP_OK:-false}" = true ]; then
+    echo "SKIP $f ($api $kind not served)"
     skipped=$((skipped + 1))
-  elif ! grep -qxF "$api" <<<"$served"; then
-    echo "FAIL $f ($api not served)"
+  elif ! grep -qxF "$api/$kind" <<<"$served"; then
+    echo "FAIL $f ($api $kind not served)"
     refused=$((refused + 1))
   elif out=$(kubectl create --dry-run=server -f "$f" 2>&1); then
     echo "PASS $f"
