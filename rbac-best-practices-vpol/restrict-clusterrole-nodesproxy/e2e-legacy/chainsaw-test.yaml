@@ -1,0 +1,122 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-clusterrole-nodesproxy-legacy
+  labels:
+    vpol-migration: legacy
+spec:
+  steps:
+  - name: admission
+    try:
+    - apply:
+        file: ../../../compliance-vpol/cis/common/reports-controller-rbac.yaml
+    - apply:
+        file: ../../../rbac-best-practices/restrict-clusterrole-nodesproxy/restrict-clusterrole-nodesproxy.yaml
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-clusterrole-nodesproxy
+          spec:
+            validationFailureAction: Enforce
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-clusterrole-nodesproxy
+          spec:
+            validationFailureAction: Enforce
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - sleep:
+        duration: 15s
+    - apply:
+        file: ../samples/good/ok-nodes-reader.yaml
+    - apply:
+        file: ../samples/good/ok-pods-subresource-glob.yaml
+    - apply:
+        file: ../samples/good/ok-nodesproxy-regex-chars.yaml
+    - apply:
+        file: ../samples/skip/skip-role-nodes-proxy.yaml
+    - apply:
+        file: ../samples/good/aggregated-no-rules.yaml
+    - apply:
+        file: ../samples/bad/bad-nodes-proxy.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-clusterrole-nodesproxy')): true
+    - apply:
+        file: ../samples/bad/bad-nodes-proxy-second-rule.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-clusterrole-nodesproxy')): true
+    - apply:
+        file: ../samples/bad/bad-wildcard-resource.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-clusterrole-nodesproxy')): true
+    - apply:
+        file: ../samples/bad/bad-all-wildcard.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-clusterrole-nodesproxy')): true
+    - apply:
+        file: ../samples/bad/bad-star-proxy.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-clusterrole-nodesproxy')): true
+    - apply:
+        file: ../samples/bad/bad-nodes-star.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-clusterrole-nodesproxy')): true
+  - name: background
+    try:
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-clusterrole-nodesproxy
+          spec:
+            validationFailureAction: Audit
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-clusterrole-nodesproxy
+          spec:
+            validationFailureAction: Audit
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - apply:
+        file: ../samples/bad/bad-nodes-proxy.yaml
+    - apply:
+        file: ../samples/bad/bad-nodes-proxy-second-rule.yaml
+    - apply:
+        file: ../samples/bad/bad-wildcard-resource.yaml
+    - apply:
+        file: ../samples/bad/bad-all-wildcard.yaml
+    - apply:
+        file: ../samples/bad/bad-star-proxy.yaml
+    - apply:
+        file: ../samples/bad/bad-nodes-star.yaml
+    - assert:
+        file: ../samples/expected-reports.yaml
+    - error:
+        file: ../samples/expected-no-result.yaml

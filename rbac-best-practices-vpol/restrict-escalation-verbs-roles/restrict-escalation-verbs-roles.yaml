@@ -7,8 +7,11 @@ metadata:
         policies.kyverno.io/category: RBAC Best Practices
         policies.kyverno.io/severity: medium
         policies.kyverno.io/subject: Role, ClusterRole, RBAC
-        policies.kyverno.io/minversion: 1.6.0
+        policies.kyverno.io/minversion: "1.14.0"
         kyverno.io/kubernetes-version: "1.23"
+        policies.kyverno.io/standards: "cis-eks,cis-kubernetes,cis-aks,cis-gke,soc2,iso27001,nsa-cisa,nist-800-53"
+        policies.nirmata.io/nsa-cisa-control: "Sec.3.1"
+        policies.nirmata.io/nist-800-53-control: "AC-3,AC-6"
         policies.kyverno.io/description: >-
             The verbs `impersonate`, `bind`, and `escalate` may all potentially lead to privilege escalation and should be tightly controlled. This policy prevents use of these verbs in Role or ClusterRole resources.
 spec:
@@ -20,9 +23,17 @@ spec:
     matchConstraints:
         resourceRules:
             - apiGroups: ["rbac.authorization.k8s.io"]
-              apiVersions: ["*"]
+              apiVersions: ["v1"]
               resources: ["roles", "clusterroles"]
               operations: ["CREATE", "UPDATE"]
     validations:
-        - expression: "!object.rules.exists(rule, (rule.apiGroups == null || rule.apiGroups.exists(g, g == 'rbac.authorization.k8s.io')) && (rule.resources == null || rule.resources.exists(r, r == 'clusterroles' || r == 'roles')) && rule.verbs.exists(v, v == 'bind' || v == 'escalate' || v == 'impersonate'))"
+        # missing keys count as no match; each value is a glob matched against the escalation targets (allowlist, as in restrict-clusterrole-nodesproxy)
+        - expression: >-
+            !(has(object.rules) && object.rules != null ? object.rules : []).exists(rule,
+            (has(rule.apiGroups) ? rule.apiGroups : []).exists(g, g.matches('^[a-z0-9.*?]*$') &&
+            'rbac.authorization.k8s.io'.matches('^' + g.replace('.', '\\.').replace('*', '.*').replace('?', '.') + '$')) &&
+            (has(rule.resources) ? rule.resources : []).exists(r, r.matches('^[a-z*?]*$') &&
+            ['clusterroles', 'roles'].exists(s, s.matches('^' + r.replace('*', '.*').replace('?', '.') + '$'))) &&
+            (has(rule.verbs) ? rule.verbs : []).exists(v, v.matches('^[a-z*?]*$') &&
+            ['bind', 'escalate', 'impersonate'].exists(s, s.matches('^' + v.replace('*', '.*').replace('?', '.') + '$'))))
           message: "Use of verbs `escalate`, `bind`, and `impersonate` are forbidden."

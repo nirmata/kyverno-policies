@@ -10,10 +10,22 @@ spec:
         file: ../restrict-automount-sa-token.yaml
     - assert:
         file: policy-assert.yaml
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1alpha1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-automount-sa-token
+          spec:
+            validationActions: [Deny]
+    - assert:
+        file: enforce-policy-assert.yaml
     - apply:
         file: serviceaccount.yaml
     - apply:
         file: good-resource.yaml
+    - sleep:
+        duration: 20s
     - apply:
         expect:
         - check:

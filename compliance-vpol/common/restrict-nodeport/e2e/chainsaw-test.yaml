@@ -1,0 +1,78 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-nodeport-new
+  labels:
+    vpol-migration: new
+spec:
+  steps:
+  - name: admission
+    try:
+    - apply:
+        file: ../restrict-nodeport.yaml
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-nodeport
+          spec:
+            validationActions: [Deny]
+    - assert:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-nodeport
+          spec:
+            validationActions: [Deny]
+          status:
+            conditionStatus:
+              ready: true
+    - sleep:
+        duration: 15s
+    - apply:
+        file: ../samples/good/svc-clusterip.yaml
+    - apply:
+        file: ../samples/good/svc-no-type.yaml
+    - apply:
+        file: ../samples/good/svc-loadbalancer.yaml
+    - apply:
+        file: ../samples/good/svc-to-update.yaml
+    - apply:
+        file: ../samples/bad/svc-nodeport.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-nodeport')): true
+    - update:
+        file: ../samples/update/svc-to-update.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-nodeport')): true
+  - name: background
+    try:
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-nodeport
+          spec:
+            validationActions: [Audit]
+    - assert:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-nodeport
+          spec:
+            validationActions: [Audit]
+          status:
+            conditionStatus:
+              ready: true
+    - apply:
+        file: ../samples/bad/svc-nodeport.yaml
+    - assert:
+        file: ../samples/expected-reports.yaml

@@ -1,0 +1,86 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-binding-system-groups-legacy
+  labels:
+    vpol-migration: legacy
+spec:
+  steps:
+  - name: admission
+    try:
+    - apply:
+        file: ../../../compliance-vpol/cis/common/reports-controller-rbac.yaml
+    - apply:
+        file: ../../../rbac-best-practices/restrict-binding-system-groups/restrict-binding-system-groups.yaml
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-binding-system-groups
+          spec:
+            validationFailureAction: Enforce
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-binding-system-groups
+          spec:
+            validationFailureAction: Enforce
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - sleep:
+        duration: 15s
+    - apply:
+        file: ../samples/good/ok-crb-group.yaml
+    - apply:
+        file: ../samples/good/ok-crb-service-account.yaml
+    - apply:
+        file: ../samples/good/ok-rb-user.yaml
+    - apply:
+        file: ../samples/good/ok-rb-group-system-foo.yaml
+    - apply:
+        file: ../samples/bad/bad-crb-system-masters.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-binding-system-groups')): true
+    - apply:
+        file: ../samples/bad/bad-rb-system-masters.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-binding-system-groups')): true
+  - name: background
+    try:
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-binding-system-groups
+          spec:
+            validationFailureAction: Audit
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-binding-system-groups
+          spec:
+            validationFailureAction: Audit
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - apply:
+        file: ../samples/bad/bad-crb-system-masters.yaml
+    - apply:
+        file: ../samples/bad/bad-rb-system-masters.yaml
+    - assert:
+        file: ../samples/expected-reports.yaml

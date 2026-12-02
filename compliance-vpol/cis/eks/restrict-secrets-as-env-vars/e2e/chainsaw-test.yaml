@@ -1,0 +1,108 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-secrets-as-env-vars-new
+  labels:
+    vpol-migration: new
+spec:
+  steps:
+  - name: admission
+    try:
+    - apply:
+        file: ../restrict-secrets-as-env-vars.yaml
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-secrets-as-env-vars
+          spec:
+            validationActions: [Deny]
+    - assert:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-secrets-as-env-vars
+          spec:
+            validationActions: [Deny]
+          status:
+            conditionStatus:
+              ready: true
+    - sleep:
+        duration: 15s
+    - apply:
+        file: ../samples/good/pod-with-plain-env.yaml
+    - apply:
+        file: ../samples/good/pod-with-volume-secret.yaml
+    - apply:
+        file: ../samples/good/pod-with-envfrom-secretref.yaml
+    - apply:
+        file: ../samples/good/pod-with-configmap-env.yaml
+    - apply:
+        file: ../samples/good/good-deployment.yaml
+    - apply:
+        file: ../samples/gap/gap-rc-secret-env.yaml
+    - apply:
+        file: ../samples/bad/pod-with-secret-env.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-secrets-as-env-vars')): true
+    - apply:
+        file: ../samples/bad/pod-with-init-secret-env.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-secrets-as-env-vars')): true
+    - apply:
+        file: ../samples/bad/bad-deployment.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-secrets-as-env-vars')): true
+    - apply:
+        file: ../samples/bad/bad-cronjob.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-secrets-as-env-vars')): true
+  - name: background
+    try:
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-secrets-as-env-vars
+          spec:
+            validationActions: [Audit]
+    - assert:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-secrets-as-env-vars
+          spec:
+            validationActions: [Audit]
+          status:
+            conditionStatus:
+              ready: true
+    - apply:
+        file: ../samples/bad/pod-with-secret-env.yaml
+    - apply:
+        file: ../samples/bad/pod-with-init-secret-env.yaml
+    - apply:
+        file: ../samples/bad/bad-deployment.yaml
+    - apply:
+        file: ../samples/bad/bad-cronjob.yaml
+    - assert:
+        file: ../samples/expected-reports.yaml
+    - error:
+        resource:
+          apiVersion: wgpolicyk8s.io/v1alpha2
+          kind: PolicyReport
+          scope:
+            kind: ReplicationController
+            name: gap-rc-secret-env
+          (length(results[?policy=='restrict-secrets-as-env-vars' && (result=='pass' || result=='fail')]) > `0`): true

@@ -1,0 +1,146 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-automount-sa-token-legacy
+  labels:
+    vpol-migration: legacy
+spec:
+  steps:
+  - name: admission
+    try:
+    - apply:
+        file: ../../../rbac-best-practices/restrict-automount-sa-token/restrict-automount-sa-token.yaml
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-automount-sa-token
+          spec:
+            validationFailureAction: Enforce
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-automount-sa-token
+          spec:
+            validationFailureAction: Enforce
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - apply:
+        file: ../e2e/serviceaccount.yaml
+    - sleep:
+        duration: 15s
+    - apply:
+        file: ../samples/good/good-pod-automount-false.yaml
+    - apply:
+        file: ../samples/good/good-pod-named-sa-automount-false.yaml
+    - apply:
+        file: ../samples/good/good-deployment-automount-false.yaml
+    - apply:
+        file: ../samples/good/good-cronjob-automount-false.yaml
+    - apply:
+        file: ../samples/skip/skip-pod-policy-reporter.yaml
+    - apply:
+        file: ../samples/gap/gap-rc-no-setting.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-automount-sa-token')): true
+    - apply:
+        file: ../samples/bad/bad-pod-automount-true.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-automount-sa-token')): true
+    - apply:
+        file: ../samples/bad/bad-pod-no-setting.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-automount-sa-token')): true
+    - apply:
+        file: ../samples/bad/bad-pod-default-sa-automount-true.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-automount-sa-token')): true
+    - apply:
+        file: ../samples/bad/bad-pod-other-reporter-label.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-automount-sa-token')): true
+    - apply:
+        file: ../samples/bad/bad-pod-custom-sa-no-setting.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-automount-sa-token')): true
+    - apply:
+        file: ../samples/bad/bad-deployment-automount-true.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-automount-sa-token')): true
+    - apply:
+        file: ../samples/bad/bad-cronjob-no-setting.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-automount-sa-token')): true
+  - name: background
+    try:
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-automount-sa-token
+          spec:
+            validationFailureAction: Audit
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-automount-sa-token
+          spec:
+            validationFailureAction: Audit
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - apply:
+        file: ../samples/bad/bad-pod-automount-true.yaml
+    - apply:
+        file: ../samples/bad/bad-pod-no-setting.yaml
+    - apply:
+        file: ../samples/bad/bad-pod-default-sa-automount-true.yaml
+    - apply:
+        file: ../samples/bad/bad-pod-other-reporter-label.yaml
+    - apply:
+        file: ../samples/bad/bad-pod-custom-sa-no-setting.yaml
+    - apply:
+        file: ../samples/bad/bad-deployment-automount-true.yaml
+    - apply:
+        file: ../samples/bad/bad-cronjob-no-setting.yaml
+    - assert:
+        file: ../samples/expected-reports.yaml
+    - error:
+        file: ../samples/expected-no-result.yaml
+    - apply:
+        file: ../samples/gap/gap-rc-no-setting.yaml
+    - assert:
+        resource:
+          apiVersion: wgpolicyk8s.io/v1alpha2
+          kind: PolicyReport
+          scope:
+            kind: ReplicationController
+            name: gap-rc-no-setting
+          (length(results[?policy=='restrict-automount-sa-token' && result=='fail']) > `0`): true

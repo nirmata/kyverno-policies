@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: gap-rc-no-setting
+spec:
+  replicas: 0
+  selector:
+    app: gap-rc-no-setting
+  template:
+    metadata:
+      labels:
+        app: gap-rc-no-setting
+    spec:
+      containers:
+      - name: busybox
+        image: busybox:1.35

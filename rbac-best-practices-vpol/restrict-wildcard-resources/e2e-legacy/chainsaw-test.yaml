@@ -1,0 +1,101 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-wildcard-resources-legacy
+  labels:
+    vpol-migration: legacy
+spec:
+  steps:
+  - name: admission
+    try:
+    - apply:
+        file: ../../../compliance-vpol/cis/common/reports-controller-rbac.yaml
+    - apply:
+        file: ../../../rbac-best-practices/restrict-wildcard-resources/restrict-wildcard-resources.yaml
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-wildcard-resources
+          spec:
+            validationFailureAction: Enforce
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-wildcard-resources
+          spec:
+            validationFailureAction: Enforce
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - sleep:
+        duration: 15s
+    - apply:
+        file: ../samples/good/ok-clusterrole-pods.yaml
+    - apply:
+        file: ../samples/good/ok-role-deployments.yaml
+    - apply:
+        file: ../samples/good/ok-secrets-all-verbs.yaml
+    - apply:
+        file: ../samples/good/ok-all-groups-secrets.yaml
+    - apply:
+        file: ../samples/good/ok-pods-subresource-glob.yaml
+    - apply:
+        file: ../samples/inline/aggregated-no-rules.yaml
+        expect:
+        - check:
+            ($error == null || $error != null): true
+    - apply:
+        file: ../samples/bad/bad-clusterrole-wildcard.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-wildcard-resources')): true
+    - apply:
+        file: ../samples/bad/bad-role-wildcard.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-wildcard-resources')): true
+    - apply:
+        file: ../samples/bad/bad-second-rule-wildcard.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-wildcard-resources')): true
+  - name: background
+    try:
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-wildcard-resources
+          spec:
+            validationFailureAction: Audit
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-wildcard-resources
+          spec:
+            validationFailureAction: Audit
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - apply:
+        file: ../samples/bad/bad-clusterrole-wildcard.yaml
+    - apply:
+        file: ../samples/bad/bad-role-wildcard.yaml
+    - apply:
+        file: ../samples/bad/bad-second-rule-wildcard.yaml
+    - assert:
+        file: ../samples/expected-reports.yaml

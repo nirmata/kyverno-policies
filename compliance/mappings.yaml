@@ -130,6 +130,7 @@ policies:
 
   restrict-secrets-as-env-vars:
     path: compliance/cis/eks/restrict-secrets-as-env-vars/
+    vpol_path:      compliance-vpol/cis/eks/restrict-secrets-as-env-vars/
     standards:      [cis-eks, cis-kubernetes, cis-aks, cis-gke, soc2, iso27001, nsa-cisa, nist-800-53, rbi]
     cis-eks:        ["4.4.1"]
     cis-kubernetes: ["5.4.1"]
@@ -387,7 +388,6 @@ policies:
 
   disable-automount-sa-token:
     path: rbac-best-practices/disable-automount-sa-token/
-    vpol_path:      rbac-best-practices-vpol/disable-automount-sa-token/
     standards:      [cis-eks, cis-kubernetes, cis-aks, cis-gke, soc2, iso27001, nsa-cisa, nist-800-53, rbi]
     cis-eks:        ["4.1.6"]
     cis-kubernetes: ["5.1.6"]
@@ -530,6 +530,7 @@ policies:
 
   require-pod-probes:
     path: compliance/common/require-pod-probes/
+    vpol_path:      compliance-vpol/common/require-pod-probes/
     standards:      [soc2, nsa-cisa, nist-800-53, rbi]
     soc2:           ["CC7.2"]
     nsa-cisa:       ["Sec.6.2"]
@@ -558,6 +559,7 @@ policies:
 
   restrict-nodeport:
     path: compliance/common/restrict-nodeport/
+    vpol_path:      compliance-vpol/common/restrict-nodeport/
     standards:      [cis-eks, cis-kubernetes, cis-aks, cis-gke, soc2, nsa-cisa, nist-800-53, rbi]
     soc2:           ["CC6.6", "A1.2"]
     nsa-cisa:       ["Sec.2.1"]

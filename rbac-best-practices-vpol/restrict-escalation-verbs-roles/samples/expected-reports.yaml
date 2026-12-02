@@ -1,0 +1,134 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-clusterrole-pods
+(length(results[?policy=='restrict-escalation-verbs-roles']) > `0`): true
+(length(results[?policy=='restrict-escalation-verbs-roles' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-clusterrole-rbac-read
+(length(results[?policy=='restrict-escalation-verbs-roles']) > `0`): true
+(length(results[?policy=='restrict-escalation-verbs-roles' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Role
+  name: ok-role-rbac-read
+(length(results[?policy=='restrict-escalation-verbs-roles']) > `0`): true
+(length(results[?policy=='restrict-escalation-verbs-roles' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-nonresource-get
+(length(results[?policy=='restrict-escalation-verbs-roles']) > `0`): true
+(length(results[?policy=='restrict-escalation-verbs-roles' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-nonresource-impersonate
+(length(results[?policy=='restrict-escalation-verbs-roles']) > `0`): true
+(length(results[?policy=='restrict-escalation-verbs-roles' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-wildcard-groups-resources-get
+(length(results[?policy=='restrict-escalation-verbs-roles']) > `0`): true
+(length(results[?policy=='restrict-escalation-verbs-roles' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-bind-clusterrole
+(length(results[?policy=='restrict-escalation-verbs-roles' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-escalate-clusterrole
+(length(results[?policy=='restrict-escalation-verbs-roles' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-impersonate-clusterrole
+(length(results[?policy=='restrict-escalation-verbs-roles' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Role
+  name: bad-bind-role
+(length(results[?policy=='restrict-escalation-verbs-roles' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Role
+  name: bad-escalate-role
+(length(results[?policy=='restrict-escalation-verbs-roles' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-second-rule
+(length(results[?policy=='restrict-escalation-verbs-roles' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-all-wildcard
+(length(results[?policy=='restrict-escalation-verbs-roles' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Role
+  name: bad-wildcard-verbs
+(length(results[?policy=='restrict-escalation-verbs-roles' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-glob-prefix
+(length(results[?policy=='restrict-escalation-verbs-roles' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-clusterrole-core-wildcard-resources
+(length(results[?policy=='restrict-escalation-verbs-roles']) > `0`): true
+(length(results[?policy=='restrict-escalation-verbs-roles' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-escalation-regex-chars
+(length(results[?policy=='restrict-escalation-verbs-roles']) > `0`): true
+(length(results[?policy=='restrict-escalation-verbs-roles' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Role
+  name: ok-role-apps-wildcard-resources
+(length(results[?policy=='restrict-escalation-verbs-roles']) > `0`): true
+(length(results[?policy=='restrict-escalation-verbs-roles' && result!='pass']) == `0`): true

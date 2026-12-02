@@ -1,0 +1,60 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-clusterrole-pods
+(length(results[?policy=='restrict-wildcard-resources']) > `0`): true
+(length(results[?policy=='restrict-wildcard-resources' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Role
+  name: ok-role-deployments
+(length(results[?policy=='restrict-wildcard-resources']) > `0`): true
+(length(results[?policy=='restrict-wildcard-resources' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-secrets-all-verbs
+(length(results[?policy=='restrict-wildcard-resources']) > `0`): true
+(length(results[?policy=='restrict-wildcard-resources' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-all-groups-secrets
+(length(results[?policy=='restrict-wildcard-resources']) > `0`): true
+(length(results[?policy=='restrict-wildcard-resources' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-pods-subresource-glob
+(length(results[?policy=='restrict-wildcard-resources']) > `0`): true
+(length(results[?policy=='restrict-wildcard-resources' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-clusterrole-wildcard
+(length(results[?policy=='restrict-wildcard-resources' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Role
+  name: bad-role-wildcard
+(length(results[?policy=='restrict-wildcard-resources' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-second-rule-wildcard
+(length(results[?policy=='restrict-wildcard-resources' && result=='fail']) > `0`): true

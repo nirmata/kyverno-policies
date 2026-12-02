@@ -1,0 +1,159 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-escalation-verbs-roles-new
+  labels:
+    vpol-migration: new
+spec:
+  steps:
+  - name: admission
+    try:
+    - apply:
+        file: ../../../compliance-vpol/cis/common/reports-controller-rbac.yaml
+    - apply:
+        file: ../restrict-escalation-verbs-roles.yaml
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1alpha1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-escalation-verbs-roles
+          spec:
+            validationActions: [Deny]
+    - assert:
+        resource:
+          apiVersion: policies.kyverno.io/v1alpha1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-escalation-verbs-roles
+          spec:
+            validationActions: [Deny]
+          status:
+            conditionStatus:
+              ready: true
+    - sleep:
+        duration: 15s
+    - apply:
+        file: ../samples/good/ok-clusterrole-pods.yaml
+    - apply:
+        file: ../samples/good/ok-clusterrole-rbac-read.yaml
+    - apply:
+        file: ../samples/good/ok-role-rbac-read.yaml
+    - apply:
+        file: ../samples/good/ok-nonresource-get.yaml
+    - apply:
+        file: ../samples/good/ok-nonresource-impersonate.yaml
+    - apply:
+        file: ../samples/good/ok-wildcard-groups-resources-get.yaml
+    - apply:
+        file: ../samples/good/ok-clusterrole-core-wildcard-resources.yaml
+    - apply:
+        file: ../samples/good/ok-escalation-regex-chars.yaml
+    - apply:
+        file: ../samples/good/ok-role-apps-wildcard-resources.yaml
+    - apply:
+        file: ../samples/inline/aggregated-no-rules.yaml
+    - apply:
+        file: ../samples/bad/bad-bind-clusterrole.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-escalation-verbs-roles')): true
+    - apply:
+        file: ../samples/bad/bad-escalate-clusterrole.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-escalation-verbs-roles')): true
+    - apply:
+        file: ../samples/bad/bad-impersonate-clusterrole.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-escalation-verbs-roles')): true
+    - apply:
+        file: ../samples/bad/bad-bind-role.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-escalation-verbs-roles')): true
+    - apply:
+        file: ../samples/bad/bad-escalate-role.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-escalation-verbs-roles')): true
+    - apply:
+        file: ../samples/bad/bad-second-rule.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-escalation-verbs-roles')): true
+    - apply:
+        file: ../samples/bad/bad-all-wildcard.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-escalation-verbs-roles')): true
+    - apply:
+        file: ../samples/bad/bad-wildcard-verbs.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-escalation-verbs-roles')): true
+    - apply:
+        file: ../samples/bad/bad-glob-prefix.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-escalation-verbs-roles')): true
+  - name: background
+    try:
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1alpha1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-escalation-verbs-roles
+          spec:
+            validationActions: [Audit]
+    - assert:
+        resource:
+          apiVersion: policies.kyverno.io/v1alpha1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-escalation-verbs-roles
+          spec:
+            validationActions: [Audit]
+          status:
+            conditionStatus:
+              ready: true
+    - apply:
+        file: ../samples/bad/bad-bind-clusterrole.yaml
+    - apply:
+        file: ../samples/bad/bad-escalate-clusterrole.yaml
+    - apply:
+        file: ../samples/bad/bad-impersonate-clusterrole.yaml
+    - apply:
+        file: ../samples/bad/bad-bind-role.yaml
+    - apply:
+        file: ../samples/bad/bad-escalate-role.yaml
+    - apply:
+        file: ../samples/bad/bad-second-rule.yaml
+    - apply:
+        file: ../samples/bad/bad-all-wildcard.yaml
+    - apply:
+        file: ../samples/bad/bad-wildcard-verbs.yaml
+    - apply:
+        file: ../samples/bad/bad-glob-prefix.yaml
+    - assert:
+        file: ../samples/expected-reports.yaml
+    - assert:
+        resource:
+          apiVersion: wgpolicyk8s.io/v1alpha2
+          kind: ClusterPolicyReport
+          scope:
+            kind: ClusterRole
+            name: aggregated-no-rules
+          (length(results[?policy=='restrict-escalation-verbs-roles']) > `0`): true
+          (length(results[?policy=='restrict-escalation-verbs-roles' && result!='pass']) == `0`): true

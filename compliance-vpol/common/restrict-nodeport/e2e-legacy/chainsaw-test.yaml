@@ -1,0 +1,82 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-nodeport-legacy
+  labels:
+    vpol-migration: legacy
+spec:
+  steps:
+  - name: admission
+    try:
+    - apply:
+        file: ../../../../compliance/common/restrict-nodeport/restrict-nodeport.yaml
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-nodeport
+          spec:
+            validationFailureAction: Enforce
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-nodeport
+          spec:
+            validationFailureAction: Enforce
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - sleep:
+        duration: 15s
+    - apply:
+        file: ../samples/good/svc-clusterip.yaml
+    - apply:
+        file: ../samples/good/svc-no-type.yaml
+    - apply:
+        file: ../samples/good/svc-loadbalancer.yaml
+    - apply:
+        file: ../samples/good/svc-to-update.yaml
+    - apply:
+        file: ../samples/bad/svc-nodeport.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-nodeport')): true
+    - update:
+        file: ../samples/update/svc-to-update.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-nodeport')): true
+  - name: background
+    try:
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-nodeport
+          spec:
+            validationFailureAction: Audit
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: restrict-nodeport
+          spec:
+            validationFailureAction: Audit
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - apply:
+        file: ../samples/bad/svc-nodeport.yaml
+    - assert:
+        file: ../samples/expected-reports.yaml

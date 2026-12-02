@@ -1,0 +1,82 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-binding-system-groups-new
+  labels:
+    vpol-migration: new
+spec:
+  steps:
+  - name: admission
+    try:
+    - apply:
+        file: ../../../compliance-vpol/cis/common/reports-controller-rbac.yaml
+    - apply:
+        file: ../restrict-binding-system-groups.yaml
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1alpha1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-binding-system-groups
+          spec:
+            validationActions: [Deny]
+    - assert:
+        resource:
+          apiVersion: policies.kyverno.io/v1alpha1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-binding-system-groups
+          spec:
+            validationActions: [Deny]
+          status:
+            conditionStatus:
+              ready: true
+    - sleep:
+        duration: 15s
+    - apply:
+        file: ../samples/good/ok-crb-group.yaml
+    - apply:
+        file: ../samples/good/ok-crb-service-account.yaml
+    - apply:
+        file: ../samples/good/ok-rb-user.yaml
+    - apply:
+        file: ../samples/good/ok-rb-group-system-foo.yaml
+    - apply:
+        file: ../samples/bad/bad-crb-system-masters.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-binding-system-groups')): true
+    - apply:
+        file: ../samples/bad/bad-rb-system-masters.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'restrict-binding-system-groups')): true
+  - name: background
+    try:
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1alpha1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-binding-system-groups
+          spec:
+            validationActions: [Audit]
+    - assert:
+        resource:
+          apiVersion: policies.kyverno.io/v1alpha1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-binding-system-groups
+          spec:
+            validationActions: [Audit]
+          status:
+            conditionStatus:
+              ready: true
+    - apply:
+        file: ../samples/bad/bad-crb-system-masters.yaml
+    - apply:
+        file: ../samples/bad/bad-rb-system-masters.yaml
+    - assert:
+        file: ../samples/expected-reports.yaml
