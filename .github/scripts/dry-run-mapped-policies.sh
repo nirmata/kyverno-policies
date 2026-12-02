@@ -44,7 +44,20 @@ echo "policy webhook live: canary refused"
 served=""
 while IFS= read -r gv; do
   if [ "$gv" = v1 ]; then url=/api/v1; else url=/apis/$gv; fi
-  kinds=$(kubectl get --raw "$url" 2>/dev/null | yq -p json '.resources[] | select(.name | contains("/") | not) | .kind') || continue
+  # A version the cluster does not serve is NotFound; any other failure is retried, then warned about, so a flaky
+  # discovery call is visible instead of quietly turning into SKIPs.
+  for attempt in 1 2 3; do
+    raw=$(kubectl get --raw "$url" 2>&1) && break
+    grep -q NotFound <<<"$raw" && break
+    sleep 2
+  done
+  if grep -q NotFound <<<"$raw"; then
+    echo "INFO: $gv is not served by this cluster"
+    continue
+  elif ! kinds=$(yq -p json '.resources[] | select(.name | contains("/") | not) | .kind' <<<"$raw" 2>&1); then
+    echo "WARNING: discovery of $gv failed after $attempt attempts; its files count as not served: $raw" >&2
+    continue
+  fi
   served+=$(sed "s|^|$gv/|" <<<"$kinds")$'\n'
 done < <(for f in "${files[@]}"; do yq 'select(document_index == 0) | .apiVersion' "$f"; done | sort -u)
 refused=0 skipped=0 legacy=0
