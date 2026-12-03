@@ -1,10 +1,7 @@
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1alpha1
+kind: MutatingPolicy
 metadata:
   name: disable-automount-sa-token
 status:
-  conditions:
-  - reason: Succeeded
-    status: "True"
-    type: Ready
-
+  conditionStatus:
+    ready: true

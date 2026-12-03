@@ -388,6 +388,7 @@ policies:
 
   disable-automount-sa-token:
     path: rbac-best-practices/disable-automount-sa-token/
+    vpol_path:      rbac-best-practices-vpol/disable-automount-sa-token/
     standards:      [cis-eks, cis-kubernetes, cis-aks, cis-gke, soc2, iso27001, nsa-cisa, nist-800-53, rbi]
     cis-eks:        ["4.1.6"]
     cis-kubernetes: ["5.1.6"]

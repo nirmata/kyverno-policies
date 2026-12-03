@@ -102,8 +102,6 @@ tests above. `make test-chainsaw-core-policies` skips the labelled tests.
   `*` Kyverno resolves no kind for the background scan, so they wrote no background results.
 - **Older builds.** The two glob matchers use CEL `replace` and `matches`. On the Kyverno 1.14 and 1.15
   builds only the twins' old `e2e/` tests exercise them.
-- **`disable-automount-sa-token`.** It is a `kyverno.io/v1` mutation, not a ValidatingPolicy, so its
-  `vpol_path` is removed from `compliance/mappings.yaml` until it is converted to a MutatingPolicy.
 
 Not a difference: like the legacy policies, `restrict-secret-role-access` and `restrict-pod-creation-access`
 flag a role when the resource and the verb appear anywhere in it, even in different rules.
