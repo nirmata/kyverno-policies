@@ -20,7 +20,7 @@ spec:
     matchConstraints:
         resourceRules:
             - apiGroups: ["rbac.authorization.k8s.io"]
-              apiVersions: ["*"]
+              apiVersions: ["v1"]
               resources: ["roles", "clusterroles"]
               operations: ["CREATE", "UPDATE"]
     validations:

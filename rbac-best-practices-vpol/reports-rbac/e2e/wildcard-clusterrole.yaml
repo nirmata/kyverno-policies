@@ -1,0 +1,9 @@
+# Created before the policy, so only the background scan can report it.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: reports-rbac-e2e-wildcard
+rules:
+- apiGroups: [""]
+  resources: ["*"]
+  verbs: ["get"]

@@ -1,0 +1,39 @@
+# Checks that reports-rbac.yaml is what makes the RBAC ValidatingPolicies ready for reporting.
+# Without the role, Kyverno's reports controller cannot read RBAC objects: the policy is
+# not Ready (RBACPermissionsGranted=False) and is not background-scanned. With the role
+# it is Ready and the background scan reports a ClusterRole created before the policy.
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: rbac-best-practices-vpol-reports-rbac
+spec:
+  steps:
+  - name: not-ready-without-grant
+    try:
+    - error:
+        resource:
+          apiVersion: rbac.authorization.k8s.io/v1
+          kind: ClusterRole
+          metadata:
+            name: kyverno:reports-controller:rbac-best-practices-vpol
+    - apply:
+        file: ../../restrict-wildcard-resources/restrict-wildcard-resources.yaml
+    - assert:
+        file: policy-not-ready.yaml
+    - delete:
+        ref:
+          apiVersion: policies.kyverno.io/v1alpha1
+          kind: ValidatingPolicy
+          name: restrict-wildcard-resources
+  - name: ready-and-scanned-with-grant
+    try:
+    - apply:
+        file: ../reports-rbac.yaml
+    - apply:
+        file: wildcard-clusterrole.yaml
+    - apply:
+        file: ../../restrict-wildcard-resources/restrict-wildcard-resources.yaml
+    - assert:
+        file: policy-ready.yaml
+    - assert:
+        file: expected-report.yaml
