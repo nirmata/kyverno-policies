@@ -1,0 +1,8 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: bad-clusterrole-wildcard
+rules:
+- apiGroups: [""]
+  resources: ["namespaces", "*", "pods"]
+  verbs: ["get", "create"]

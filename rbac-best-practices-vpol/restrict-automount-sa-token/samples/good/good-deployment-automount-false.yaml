@@ -1,0 +1,18 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: good-deployment-automount-false
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: good-deployment-automount-false
+  template:
+    metadata:
+      labels:
+        app: good-deployment-automount-false
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: busybox
+        image: busybox:1.35

@@ -1,0 +1,73 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-nodes-reader
+(length(results[?policy=='restrict-clusterrole-nodesproxy']) > `0`): true
+(length(results[?policy=='restrict-clusterrole-nodesproxy' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-pods-subresource-glob
+(length(results[?policy=='restrict-clusterrole-nodesproxy']) > `0`): true
+(length(results[?policy=='restrict-clusterrole-nodesproxy' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-nodesproxy-regex-chars
+(length(results[?policy=='restrict-clusterrole-nodesproxy']) > `0`): true
+(length(results[?policy=='restrict-clusterrole-nodesproxy' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-nodes-proxy
+(length(results[?policy=='restrict-clusterrole-nodesproxy' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-nodes-proxy-second-rule
+(length(results[?policy=='restrict-clusterrole-nodesproxy' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-wildcard-resource
+(length(results[?policy=='restrict-clusterrole-nodesproxy' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-all-wildcard
+(length(results[?policy=='restrict-clusterrole-nodesproxy' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-star-proxy
+(length(results[?policy=='restrict-clusterrole-nodesproxy' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-nodes-star
+(length(results[?policy=='restrict-clusterrole-nodesproxy' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: aggregated-no-rules
+(length(results[?policy=='restrict-clusterrole-nodesproxy']) > `0`): true
+(length(results[?policy=='restrict-clusterrole-nodesproxy' && result!='pass']) == `0`): true

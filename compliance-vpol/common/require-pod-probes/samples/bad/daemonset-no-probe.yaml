@@ -1,0 +1,16 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: daemonset-no-probe
+spec:
+  selector:
+    matchLabels:
+      app: daemonset-no-probe
+  template:
+    metadata:
+      labels:
+        app: daemonset-no-probe
+    spec:
+      containers:
+      - name: app
+        image: nginx:1.25

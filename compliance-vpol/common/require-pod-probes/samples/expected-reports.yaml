@@ -1,0 +1,90 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-liveness
+(length(results[?policy=='require-pod-probes']) > `0`): true
+(length(results[?policy=='require-pod-probes' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-readiness
+(length(results[?policy=='require-pod-probes']) > `0`): true
+(length(results[?policy=='require-pod-probes' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-startup
+(length(results[?policy=='require-pod-probes']) > `0`): true
+(length(results[?policy=='require-pod-probes' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-init-no-probe
+(length(results[?policy=='require-pod-probes']) > `0`): true
+(length(results[?policy=='require-pod-probes' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Deployment
+  name: deployment-probed
+(length(results[?policy=='require-pod-probes']) > `0`): true
+(length(results[?policy=='require-pod-probes' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: StatefulSet
+  name: statefulset-probed
+(length(results[?policy=='require-pod-probes']) > `0`): true
+(length(results[?policy=='require-pod-probes' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: DaemonSet
+  name: daemonset-probed
+(length(results[?policy=='require-pod-probes']) > `0`): true
+(length(results[?policy=='require-pod-probes' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-no-probe
+(length(results[?policy=='require-pod-probes' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-second-container-no-probe
+(length(results[?policy=='require-pod-probes' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Deployment
+  name: deployment-no-probe
+(length(results[?policy=='require-pod-probes' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: StatefulSet
+  name: statefulset-no-probe
+(length(results[?policy=='require-pod-probes' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: DaemonSet
+  name: daemonset-no-probe
+(length(results[?policy=='require-pod-probes' && result=='fail']) > `0`): true

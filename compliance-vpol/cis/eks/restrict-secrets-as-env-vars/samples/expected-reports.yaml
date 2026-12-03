@@ -1,0 +1,67 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-with-plain-env
+(length(results[?policy=='restrict-secrets-as-env-vars']) > `0`): true
+(length(results[?policy=='restrict-secrets-as-env-vars' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-with-volume-secret
+(length(results[?policy=='restrict-secrets-as-env-vars']) > `0`): true
+(length(results[?policy=='restrict-secrets-as-env-vars' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-with-envfrom-secretref
+(length(results[?policy=='restrict-secrets-as-env-vars']) > `0`): true
+(length(results[?policy=='restrict-secrets-as-env-vars' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-with-configmap-env
+(length(results[?policy=='restrict-secrets-as-env-vars']) > `0`): true
+(length(results[?policy=='restrict-secrets-as-env-vars' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Deployment
+  name: good-deployment
+(length(results[?policy=='restrict-secrets-as-env-vars']) > `0`): true
+(length(results[?policy=='restrict-secrets-as-env-vars' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-with-secret-env
+(length(results[?policy=='restrict-secrets-as-env-vars' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-with-init-secret-env
+(length(results[?policy=='restrict-secrets-as-env-vars' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Deployment
+  name: bad-deployment
+(length(results[?policy=='restrict-secrets-as-env-vars' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: CronJob
+  name: bad-cronjob
+(length(results[?policy=='restrict-secrets-as-env-vars' && result=='fail']) > `0`): true

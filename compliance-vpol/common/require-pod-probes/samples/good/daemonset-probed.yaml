@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: daemonset-probed
+spec:
+  selector:
+    matchLabels:
+      app: daemonset-probed
+  template:
+    metadata:
+      labels:
+        app: daemonset-probed
+    spec:
+      containers:
+      - name: app
+        image: nginx:1.25
+        livenessProbe:
+          tcpSocket:
+            port: 80

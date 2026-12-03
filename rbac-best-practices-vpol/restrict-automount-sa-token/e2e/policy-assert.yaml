@@ -4,4 +4,4 @@ metadata:
   name: restrict-automount-sa-token
 spec:
   validationActions:
-    - Deny
+    - Audit

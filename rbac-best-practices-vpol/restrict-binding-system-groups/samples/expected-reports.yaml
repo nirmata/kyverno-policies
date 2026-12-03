@@ -1,0 +1,45 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRoleBinding
+  name: ok-crb-group
+(length(results[?policy=='restrict-binding-system-groups']) > `0`): true
+(length(results[?policy=='restrict-binding-system-groups' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRoleBinding
+  name: ok-crb-service-account
+(length(results[?policy=='restrict-binding-system-groups']) > `0`): true
+(length(results[?policy=='restrict-binding-system-groups' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: RoleBinding
+  name: ok-rb-user
+(length(results[?policy=='restrict-binding-system-groups']) > `0`): true
+(length(results[?policy=='restrict-binding-system-groups' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: RoleBinding
+  name: ok-rb-group-system-foo
+(length(results[?policy=='restrict-binding-system-groups']) > `0`): true
+(length(results[?policy=='restrict-binding-system-groups' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRoleBinding
+  name: bad-crb-system-masters
+(length(results[?policy=='restrict-binding-system-groups' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: RoleBinding
+  name: bad-rb-system-masters
+(length(results[?policy=='restrict-binding-system-groups' && result=='fail']) > `0`): true

@@ -1,0 +1,80 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: good-pod-automount-false
+(length(results[?policy=='restrict-automount-sa-token']) > `0`): true
+(length(results[?policy=='restrict-automount-sa-token' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: good-pod-named-sa-automount-false
+(length(results[?policy=='restrict-automount-sa-token']) > `0`): true
+(length(results[?policy=='restrict-automount-sa-token' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Deployment
+  name: good-deployment-automount-false
+(length(results[?policy=='restrict-automount-sa-token']) > `0`): true
+(length(results[?policy=='restrict-automount-sa-token' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: CronJob
+  name: good-cronjob-automount-false
+(length(results[?policy=='restrict-automount-sa-token']) > `0`): true
+(length(results[?policy=='restrict-automount-sa-token' && result!='pass']) == `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: bad-pod-automount-true
+(length(results[?policy=='restrict-automount-sa-token' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: bad-pod-no-setting
+(length(results[?policy=='restrict-automount-sa-token' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: bad-pod-default-sa-automount-true
+(length(results[?policy=='restrict-automount-sa-token' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: bad-pod-other-reporter-label
+(length(results[?policy=='restrict-automount-sa-token' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: bad-pod-custom-sa-no-setting
+(length(results[?policy=='restrict-automount-sa-token' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Deployment
+  name: bad-deployment-automount-true
+(length(results[?policy=='restrict-automount-sa-token' && result=='fail']) > `0`): true
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: CronJob
+  name: bad-cronjob-no-setting
+(length(results[?policy=='restrict-automount-sa-token' && result=='fail']) > `0`): true
