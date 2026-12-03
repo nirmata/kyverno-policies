@@ -1,0 +1,16 @@
+# Read access for the Kyverno reports controller to the RBAC objects these policies match. Kyverno's reports
+# controller aggregates "view", which excludes roles and bindings; without get/list/watch on them Kyverno marks
+# the policies not ready (RBACPermissionsGranted=False) and does not background-scan them. Admission
+# enforcement is not affected. Kyverno aggregates every ClusterRole with this label into the reports controller.
+# Applied by the Nirmata Kyverno Operator only with policySet.allowReportsRbac=true (it then owns the role and
+# restores it); otherwise the operator skips it and its Helm chart creates an equivalent role.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kyverno:reports-controller:rbac-best-practices-vpol
+  labels:
+    rbac.kyverno.io/aggregate-to-reports-controller: "true"
+rules:
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["roles", "clusterroles", "rolebindings", "clusterrolebindings"]
+    verbs: ["get", "list", "watch"]
