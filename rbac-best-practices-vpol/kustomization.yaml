@@ -5,3 +5,4 @@ resources:
   - restrict-clusterrole-nodesproxy/restrict-clusterrole-nodesproxy.yaml
   - restrict-escalation-verbs-roles/restrict-escalation-verbs-roles.yaml
   - restrict-wildcard-resources/restrict-wildcard-resources.yaml
+  - reports-rbac/reports-rbac.yaml
