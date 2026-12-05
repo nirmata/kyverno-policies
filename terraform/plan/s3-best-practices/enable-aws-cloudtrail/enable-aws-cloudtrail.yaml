@@ -29,12 +29,17 @@ spec:
     - name: is-terraform-plan
       expression: "has(object.planned_values) && has(object.terraform_version)"
     - name: has-s3-bucket
-      expression: "has(object.planned_values) && has(object.planned_values.root_module) && has(object.planned_values.root_module.resources) && object.planned_values.root_module.resources.exists(r, r.type == 'aws_s3_bucket')"
+      expression: "has(object.resource_changes) && object.resource_changes.exists(r, r.mode == 'managed' && r.change.after != null && r.type == 'aws_s3_bucket')"
+  variables:
+    # Managed resources that exist after the apply, declared in the root module or in any child module.
+    # Data sources are left out, and so is a resource the plan deletes, whose "after" value is null.
+    - name: plannedResources
+      expression: "object.resource_changes.filter(r, r.mode == 'managed' && r.change.after != null)"
   validations:
     - expression: |
-        object.planned_values.root_module.resources.filter(r, r.type == 'aws_cloudtrail').all(trail,
-          has(trail.values.enable_logging) && 
-          trail.values.enable_logging == true
+        variables.plannedResources.filter(r, r.type == 'aws_cloudtrail').all(trail,
+          has(trail.change.after.enable_logging) &&
+          trail.change.after.enable_logging == true
         )
       message: "Set the enable_logging argument in aws_cloudtrail resource to true"
                    
