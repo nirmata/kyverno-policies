@@ -30,9 +30,14 @@ spec:
     - name: is-terraform-plan
       expression: "has(object.planned_values) && has(object.terraform_version)"
     - name: has-s3-bucket
-      expression: "has(object.planned_values) && has(object.planned_values.root_module) && has(object.planned_values.root_module.resources) && object.planned_values.root_module.resources.exists(r, r.type == 'aws_s3_bucket')"
+      expression: "has(object.resource_changes) && object.resource_changes.exists(r, r.mode == 'managed' && r.change.after != null && r.type == 'aws_s3_bucket')"
+  variables:
+    # Managed resources that exist after the apply, declared in the root module or in any child module.
+    # Data sources are left out, and so is a resource the plan deletes, whose "after" value is null.
+    - name: plannedResources
+      expression: "object.resource_changes.filter(r, r.mode == 'managed' && r.change.after != null)"
   validations:
     - expression: |
-        object.planned_values.root_module.resources.exists(r, r.type == 'aws_s3_bucket_logging')
+        variables.plannedResources.exists(r, r.type == 'aws_s3_bucket_logging')
       message: "Use the aws_s3_bucket_logging resource to enable server access logging"
                    
