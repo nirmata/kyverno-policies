@@ -1,0 +1,8 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: ok-clusterrole-core-wildcard-resources
+rules:
+- apiGroups: [""]
+  resources: ["*"]
+  verbs: ["update", "list", "create"]

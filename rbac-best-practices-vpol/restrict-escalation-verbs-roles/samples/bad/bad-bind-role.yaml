@@ -1,0 +1,8 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: bad-bind-role
+rules:
+- apiGroups: ["rbac.authorization.k8s.io", "apps"]
+  resources: ["deployments", "roles"]
+  verbs: ["get", "bind"]
