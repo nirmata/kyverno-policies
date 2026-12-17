@@ -17,8 +17,6 @@ The kustomization also installs the ClusterRole `kyverno:reports-controller:rbac
 
 `restrict-automount-sa-token` audits, like the legacy policy, and requires `automountServiceAccountToken: false` on every Pod not labelled `app.kubernetes.io/part-of: policy-reporter` (it used to deny, and passed any Pod with a custom ServiceAccount); unlike the legacy policy it does not check ReplicationControllers, and on a controller it reads the Pod template's labels for that exclusion. Its `e2e-new/` and `e2e-legacy/` tests (label `vpol-migration`, run by the upstream Kyverno CI arms) share `samples/`.
 
-`restrict-binding-system-groups` and `restrict-wildcard-resources` behave like their legacy policies on create (like its legacy policy, `restrict-binding-system-groups` checks `roleRef.name`, not the subject group), and `restrict-wildcard-resources`, like its legacy policy, refuses an aggregated ClusterRole (`rules: null`) with an evaluation error. Unlike the legacy policies in Enforce, in Deny they refuse an update of a binding or role that already fails (the legacy policies allow existing violations), and `restrict-wildcard-resources` does not refuse the delete of a failing role. Their `e2e-new/` and `e2e-legacy/` tests (label `vpol-migration`, run by the upstream Kyverno CI arms) share `samples/`.
-
 Verify if policies are installed
 ```sh
 kubectl get validatingpolicies.policies.kyverno.io
