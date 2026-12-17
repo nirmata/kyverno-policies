@@ -558,6 +558,7 @@ policies:
 
   restrict-nodeport:
     path: compliance/common/restrict-nodeport/
+    vpol_path:      compliance-vpol/common/restrict-nodeport/
     standards:      [cis-eks, cis-kubernetes, cis-aks, cis-gke, soc2, nsa-cisa, nist-800-53, rbi]
     soc2:           ["CC6.6", "A1.2"]
     nsa-cisa:       ["Sec.2.1"]

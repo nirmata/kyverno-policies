@@ -1,0 +1,34 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Service
+  name: svc-clusterip
+(results[?policy=='restrict-nodeport'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Service
+  name: svc-no-type
+(results[?policy=='restrict-nodeport'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Service
+  name: svc-loadbalancer
+(results[?policy=='restrict-nodeport'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Service
+  name: svc-to-update
+(results[?policy=='restrict-nodeport'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Service
+  name: svc-nodeport
+(results[?policy=='restrict-nodeport'].result): [fail]
