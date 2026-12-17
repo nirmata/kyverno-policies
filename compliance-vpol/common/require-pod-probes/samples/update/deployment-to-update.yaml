@@ -1,0 +1,17 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deployment-to-update
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: deployment-to-update
+  template:
+    metadata:
+      labels:
+        app: deployment-to-update
+    spec:
+      containers:
+      - name: app
+        image: nginx:1.25

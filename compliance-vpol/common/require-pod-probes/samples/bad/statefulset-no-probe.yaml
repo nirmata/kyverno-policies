@@ -1,0 +1,18 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: statefulset-no-probe
+spec:
+  replicas: 0
+  serviceName: statefulset-no-probe
+  selector:
+    matchLabels:
+      app: statefulset-no-probe
+  template:
+    metadata:
+      labels:
+        app: statefulset-no-probe
+    spec:
+      containers:
+      - name: app
+        image: nginx:1.25

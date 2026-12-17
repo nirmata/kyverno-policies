@@ -1,0 +1,6 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: CronJob
+  name: cronjob-no-probe-suspended
+(length(results[?policy=='require-pod-probes' && result!='skip']) > `0`): true
