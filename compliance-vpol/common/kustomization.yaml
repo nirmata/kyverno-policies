@@ -1,0 +1,6 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# ValidatingPolicy (policies.kyverno.io/v1) copies of the converted policies in compliance/common
+resources:
+- restrict-nodeport/restrict-nodeport.yaml
+- require-pod-probes/require-pod-probes.yaml
