@@ -1,0 +1,12 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ok-rb-user
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: foo-bar
+subjects:
+- kind: User
+  name: foo
+  apiGroup: rbac.authorization.k8s.io

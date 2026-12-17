@@ -1,0 +1,62 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-clusterrole-pods
+(results[?policy=='restrict-wildcard-resources'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Role
+  name: ok-role-deployments
+(results[?policy=='restrict-wildcard-resources'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-secrets-all-verbs
+(results[?policy=='restrict-wildcard-resources'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-all-groups-secrets
+(results[?policy=='restrict-wildcard-resources'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-pods-subresource-glob
+(results[?policy=='restrict-wildcard-resources'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-clusterrole-wildcard
+(results[?policy=='restrict-wildcard-resources'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Role
+  name: bad-role-wildcard
+(results[?policy=='restrict-wildcard-resources'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-second-rule-wildcard
+(results[?policy=='restrict-wildcard-resources'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-nonresource-wildcard
+(results[?policy=='restrict-wildcard-resources'].result): [pass]
