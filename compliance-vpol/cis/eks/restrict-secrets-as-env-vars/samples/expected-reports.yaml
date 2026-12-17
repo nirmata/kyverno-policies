@@ -1,0 +1,62 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-with-plain-env
+(results[?policy=='restrict-secrets-as-env-vars'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-with-volume-secret
+(results[?policy=='restrict-secrets-as-env-vars'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-with-envfrom-secretref
+(results[?policy=='restrict-secrets-as-env-vars'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-with-configmap-env
+(results[?policy=='restrict-secrets-as-env-vars'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Deployment
+  name: good-deployment
+(results[?policy=='restrict-secrets-as-env-vars'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-with-secret-env
+(results[?policy=='restrict-secrets-as-env-vars'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-with-init-secret-env
+(results[?policy=='restrict-secrets-as-env-vars'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Deployment
+  name: bad-deployment
+(results[?policy=='restrict-secrets-as-env-vars'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: CronJob
+  name: bad-cronjob
+(results[?policy=='restrict-secrets-as-env-vars'].result): [fail]
