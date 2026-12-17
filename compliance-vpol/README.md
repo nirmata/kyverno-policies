@@ -20,8 +20,9 @@ Every policy folder has `samples/` with one resource per file (`good/` and `bad/
 where a policy needs them), the expected policy report results (`samples/expected-reports.yaml`, and
 `samples/expected-no-result.yaml` for resources that must get no pass or fail result), and two chainsaw tests
 that read the same files: `e2e/` for the copy and `e2e-legacy/` for the legacy policy. Each test first sets
-the policy to deny and checks that every good, skip and update sample is admitted and every bad sample is
-refused with an error that names the policy, then sets it to audit and checks the expected results. CI runs
+the policy to deny and checks that every good and skip sample is admitted, every bad sample is refused with
+an error that names the policy, and each update sample gets the result its test names (admitted, or refused
+with that error), then sets it to audit and checks the expected results. CI runs
 the `e2e/` tests on upstream Kyverno 1.17.2, 1.19.2 and 1.20.0, and the `e2e-legacy/` tests on 1.19.2.
 
 ## Known differences from the legacy policies
