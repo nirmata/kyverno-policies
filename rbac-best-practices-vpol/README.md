@@ -17,8 +17,6 @@ The kustomization also installs the ClusterRole `kyverno:reports-controller:rbac
 
 `restrict-automount-sa-token` audits, like the legacy policy, and requires `automountServiceAccountToken: false` on every Pod not labelled `app.kubernetes.io/part-of: policy-reporter` (it used to deny, and passed any Pod with a custom ServiceAccount); unlike the legacy policy it does not check ReplicationControllers, and on a controller it reads the Pod template's labels for that exclusion. Its `e2e-new/` and `e2e-legacy/` tests (label `vpol-migration`, run by the upstream Kyverno CI arms) share `samples/`.
 
-`restrict-escalation-verbs-roles` matches `*` and `?` in `apiGroups`, `resources` and `verbs` values as globs, like the legacy policy (it used to match only the literal values), and counts a missing key (a `nonResourceURLs` rule, or a ClusterRole with no `rules`, as an aggregated one arrives) as no match, where it used to error. Its `e2e-new/` and `e2e-legacy/` tests (label `vpol-migration`, run by the upstream Kyverno CI arms) share `samples/`; the `inline/` aggregated ClusterRole is admitted by both, and `e2e-new/` also checks that the twin reports it as `pass`. Unlike the legacy policy in Enforce, in Deny it refuses an update of a role that already fails (the legacy policy allows existing violations).
-
 Verify if policies are installed
 ```sh
 kubectl get validatingpolicies.policies.kyverno.io
