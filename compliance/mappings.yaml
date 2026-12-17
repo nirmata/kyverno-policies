@@ -130,6 +130,7 @@ policies:
 
   restrict-secrets-as-env-vars:
     path: compliance/cis/eks/restrict-secrets-as-env-vars/
+    vpol_path:      compliance-vpol/cis/eks/restrict-secrets-as-env-vars/
     standards:      [cis-eks, cis-kubernetes, cis-aks, cis-gke, soc2, iso27001, nsa-cisa, nist-800-53, rbi]
     cis-eks:        ["4.4.1"]
     cis-kubernetes: ["5.4.1"]

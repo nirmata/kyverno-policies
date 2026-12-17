@@ -42,6 +42,7 @@ the `e2e/` tests on upstream Kyverno 1.17.2, 1.19.2 and 1.20.0, and the `e2e-leg
   them. Grant read access with the chart value `reportsController.rbac.clusterRole.extraResources`, or with
   a ClusterRole that carries the label `rbac.kyverno.io/aggregate-to-reports-controller: "true"` (see
   `compliance-vpol/cis/common/reports-controller-rbac.yaml`).
+- **`restrict-secrets-as-env-vars`.** In Enforce the legacy policy also refuses the delete of a failing Pod, and also checks ReplicationControllers (through autogen) and the `pods/ephemeralcontainers` subresource (as `kubectl debug` uses); the copy checks create and update of Pods and, through autogen, of Pod controllers other than ReplicationController, so its `gap/` ReplicationController sample and an ephemeral container with a `secretKeyRef` env are admitted. Its message is fixed text, with no Pod name.
 - **`require-pod-probes` shares its name with `best-practices-k8s/require_probes`,** a `v1alpha1` ValidatingPolicy; applying both makes the last one applied win, so install one or the other. Not a difference: like the legacy policy, the copy checks Pods and, through autogen, DaemonSets, Deployments and StatefulSets only (not CronJobs), and containers, not init containers.
 
 Not a difference: like the legacy policies, `restrict-secret-role-access` and `restrict-pod-creation-access`
