@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-pod-default-sa-automount-true
+spec:
+  serviceAccountName: default
+  automountServiceAccountToken: true
+  containers:
+  - name: busybox
+    image: busybox:1.35

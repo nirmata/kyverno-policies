@@ -1,0 +1,76 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: good-pod-automount-false
+(results[?policy=='restrict-automount-sa-token'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: good-pod-named-sa-automount-false
+(results[?policy=='restrict-automount-sa-token'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Deployment
+  name: good-deployment-automount-false
+(results[?policy=='restrict-automount-sa-token'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: CronJob
+  name: good-cronjob-automount-false
+(results[?policy=='restrict-automount-sa-token'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: bad-pod-automount-true
+(results[?policy=='restrict-automount-sa-token'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: bad-pod-no-setting
+(results[?policy=='restrict-automount-sa-token'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: bad-pod-default-sa-automount-true
+(results[?policy=='restrict-automount-sa-token'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: bad-pod-other-reporter-label
+(results[?policy=='restrict-automount-sa-token'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: bad-pod-custom-sa-no-setting
+(results[?policy=='restrict-automount-sa-token'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Deployment
+  name: bad-deployment-automount-true
+(results[?policy=='restrict-automount-sa-token'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: CronJob
+  name: bad-cronjob-no-setting
+(results[?policy=='restrict-automount-sa-token'].result): [fail]
