@@ -46,6 +46,8 @@ spec:
     - apply:
         file: ../samples/good/daemonset-probed.yaml
     - apply:
+        file: ../samples/good/deployment-to-update.yaml
+    - apply:
         file: ../samples/skip/cronjob-no-probe-suspended.yaml
     - apply:
         file: ../samples/bad/pod-no-probe.yaml
@@ -73,6 +75,12 @@ spec:
             (contains($error, 'require-pod-probes')): true
     - apply:
         file: ../samples/bad/daemonset-no-probe.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'require-pod-probes')): true
+    - update:
+        file: ../samples/update/deployment-to-update.yaml
         expect:
         - check:
             ($error != null): true

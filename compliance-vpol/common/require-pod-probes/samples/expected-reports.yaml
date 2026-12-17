@@ -50,6 +50,13 @@ scope:
 apiVersion: wgpolicyk8s.io/v1alpha2
 kind: PolicyReport
 scope:
+  kind: Deployment
+  name: deployment-to-update
+(results[?policy=='require-pod-probes'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
   kind: Pod
   name: pod-no-probe
 (results[?policy=='require-pod-probes'].result): [fail]
