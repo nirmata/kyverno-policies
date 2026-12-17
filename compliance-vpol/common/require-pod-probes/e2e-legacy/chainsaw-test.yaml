@@ -1,0 +1,118 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: require-pod-probes-legacy
+  labels:
+    vpol-migration: legacy
+spec:
+  steps:
+  - name: admission
+    try:
+    - apply:
+        file: ../../../../compliance/common/require-pod-probes/require-pod-probes.yaml
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-pod-probes
+          spec:
+            validationFailureAction: Enforce
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-pod-probes
+          spec:
+            validationFailureAction: Enforce
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - sleep:
+        duration: 15s
+    - apply:
+        file: ../samples/good/pod-liveness.yaml
+    - apply:
+        file: ../samples/good/pod-readiness.yaml
+    - apply:
+        file: ../samples/good/pod-startup.yaml
+    - apply:
+        file: ../samples/good/pod-init-no-probe.yaml
+    - apply:
+        file: ../samples/good/deployment-probed.yaml
+    - apply:
+        file: ../samples/good/statefulset-probed.yaml
+    - apply:
+        file: ../samples/good/daemonset-probed.yaml
+    - apply:
+        file: ../samples/skip/cronjob-no-probe-suspended.yaml
+    - apply:
+        file: ../samples/bad/pod-no-probe.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'require-pod-probes')): true
+    - apply:
+        file: ../samples/bad/pod-second-container-no-probe.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'require-pod-probes')): true
+    - apply:
+        file: ../samples/bad/deployment-no-probe.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'require-pod-probes')): true
+    - apply:
+        file: ../samples/bad/statefulset-no-probe.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'require-pod-probes')): true
+    - apply:
+        file: ../samples/bad/daemonset-no-probe.yaml
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error, 'require-pod-probes')): true
+  - name: background
+    try:
+    - patch:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-pod-probes
+          spec:
+            validationFailureAction: Audit
+    - assert:
+        resource:
+          apiVersion: kyverno.io/v1
+          kind: ClusterPolicy
+          metadata:
+            name: require-pod-probes
+          spec:
+            validationFailureAction: Audit
+          status:
+            conditions:
+            - reason: Succeeded
+              status: "True"
+              type: Ready
+    - apply:
+        file: ../samples/bad/pod-no-probe.yaml
+    - apply:
+        file: ../samples/bad/pod-second-container-no-probe.yaml
+    - apply:
+        file: ../samples/bad/deployment-no-probe.yaml
+    - apply:
+        file: ../samples/bad/statefulset-no-probe.yaml
+    - apply:
+        file: ../samples/bad/daemonset-no-probe.yaml
+    - assert:
+        file: ../samples/expected-reports.yaml
+    - error:
+        file: ../samples/expected-no-result.yaml
