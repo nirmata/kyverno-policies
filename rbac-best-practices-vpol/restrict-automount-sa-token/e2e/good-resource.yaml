@@ -24,7 +24,7 @@ metadata:
   name: goodpod03-named-sa
 spec:
   serviceAccountName: my-service-account
-  automountServiceAccountToken: true
+  automountServiceAccountToken: false
   containers:
     - name: busybox
       image: busybox:1.35
