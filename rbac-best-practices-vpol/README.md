@@ -15,6 +15,8 @@ These are Kyverno CEL policies (`policies.kyverno.io/v1alpha1`): five `Validatin
 
 The kustomization also installs the ClusterRole `kyverno:reports-controller:rbac-best-practices-vpol` (`reports-rbac/`): read-only access to Roles, ClusterRoles, RoleBindings and ClusterRoleBindings, labelled `rbac.kyverno.io/aggregate-to-reports-controller: "true"` so Kyverno adds it to its reports controller. Kyverno's default reports controller permissions exclude RBAC objects; without the role four of the ValidatingPolicies stay `READY false` (`RBACPermissionsGranted=False`, "missing permissions") and are not background-scanned, although they are still enforced at admission. Applying it needs permission to create ClusterRoles. The Nirmata Kyverno Operator applies it from a PolicySet only with `policySet.allowReportsRbac=true`; otherwise it skips the role and the operator's Helm chart creates an equivalent one for the built-in `rbac-best-practices-cel` policy set.
 
+`restrict-clusterrole-nodesproxy` matches `*` and `?` in a `resources` value as globs against `nodes/proxy`, like the legacy policy (it used to match only the literal `nodes/proxy`), and passes an aggregated ClusterRole, which arrives with `rules: null`. Unlike the legacy policy in Enforce, in Deny it does not refuse the delete of a failing ClusterRole, and it refuses an update of a ClusterRole that already fails (the legacy policy allows existing violations). Its `e2e-new/` and `e2e-legacy/` tests (label `vpol-migration`, run by the upstream Kyverno CI arms) share `samples/`.
+
 Verify if policies are installed
 ```sh
 kubectl get validatingpolicies.policies.kyverno.io
