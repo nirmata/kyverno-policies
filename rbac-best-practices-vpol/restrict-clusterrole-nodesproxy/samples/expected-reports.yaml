@@ -1,0 +1,76 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-nodes-reader
+(results[?policy=='restrict-clusterrole-nodesproxy'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-pods-subresource-glob
+(results[?policy=='restrict-clusterrole-nodesproxy'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-nodesproxy-regex-chars
+(results[?policy=='restrict-clusterrole-nodesproxy'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-nodes-proxy
+(results[?policy=='restrict-clusterrole-nodesproxy'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-nodes-proxy-second-rule
+(results[?policy=='restrict-clusterrole-nodesproxy'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-wildcard-resource
+(results[?policy=='restrict-clusterrole-nodesproxy'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-all-wildcard
+(results[?policy=='restrict-clusterrole-nodesproxy'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-star-proxy
+(results[?policy=='restrict-clusterrole-nodesproxy'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-nodes-star
+(results[?policy=='restrict-clusterrole-nodesproxy'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: aggregated-no-rules
+(results[?policy=='restrict-clusterrole-nodesproxy'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-nodes-prox-qmark
+(results[?policy=='restrict-clusterrole-nodesproxy'].result): [fail]

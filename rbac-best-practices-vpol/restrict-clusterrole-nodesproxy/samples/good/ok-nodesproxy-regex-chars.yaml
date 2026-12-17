@@ -1,0 +1,8 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: ok-nodesproxy-regex-chars
+rules:
+- apiGroups: [""]
+  resources: ["nodes/proxy|pods"]
+  verbs: ["get"]
