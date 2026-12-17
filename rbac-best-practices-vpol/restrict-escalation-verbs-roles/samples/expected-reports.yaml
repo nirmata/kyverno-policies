@@ -1,0 +1,146 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-clusterrole-pods
+(results[?policy=='restrict-escalation-verbs-roles'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-clusterrole-rbac-read
+(results[?policy=='restrict-escalation-verbs-roles'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Role
+  name: ok-role-rbac-read
+(results[?policy=='restrict-escalation-verbs-roles'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-nonresource-get
+(results[?policy=='restrict-escalation-verbs-roles'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-nonresource-impersonate
+(results[?policy=='restrict-escalation-verbs-roles'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-wildcard-groups-resources-get
+(results[?policy=='restrict-escalation-verbs-roles'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-bind-clusterrole
+(results[?policy=='restrict-escalation-verbs-roles'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-escalate-clusterrole
+(results[?policy=='restrict-escalation-verbs-roles'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-impersonate-clusterrole
+(results[?policy=='restrict-escalation-verbs-roles'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Role
+  name: bad-bind-role
+(results[?policy=='restrict-escalation-verbs-roles'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Role
+  name: bad-escalate-role
+(results[?policy=='restrict-escalation-verbs-roles'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-second-rule
+(results[?policy=='restrict-escalation-verbs-roles'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-all-wildcard
+(results[?policy=='restrict-escalation-verbs-roles'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Role
+  name: bad-wildcard-verbs
+(results[?policy=='restrict-escalation-verbs-roles'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-glob-prefix
+(results[?policy=='restrict-escalation-verbs-roles'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-clusterrole-core-wildcard-resources
+(results[?policy=='restrict-escalation-verbs-roles'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-escalation-regex-chars
+(results[?policy=='restrict-escalation-verbs-roles'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Role
+  name: ok-role-apps-wildcard-resources
+(results[?policy=='restrict-escalation-verbs-roles'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-apigroup-dot-literal
+(results[?policy=='restrict-escalation-verbs-roles'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: ok-resources-roles-qmark
+(results[?policy=='restrict-escalation-verbs-roles'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  kind: ClusterRole
+  name: bad-apigroup-qmark
+(results[?policy=='restrict-escalation-verbs-roles'].result): [fail]

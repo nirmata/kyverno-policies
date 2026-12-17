@@ -1,0 +1,8 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: bad-escalate-role
+rules:
+- apiGroups: ["batches", "rbac.authorization.k8s.io"]
+  resources: ["clusterroles"]
+  verbs: ["update", "escalate"]
