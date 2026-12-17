@@ -44,7 +44,6 @@ the `e2e/` tests on upstream Kyverno 1.17.2, 1.19.2 and 1.20.0, and the `e2e-leg
   a ClusterRole that carries the label `rbac.kyverno.io/aggregate-to-reports-controller: "true"` (see
   `compliance-vpol/cis/common/reports-controller-rbac.yaml`).
 - **`restrict-secrets-as-env-vars`.** In Enforce the legacy policy also refuses the delete of a failing Pod, and also checks ReplicationControllers (through autogen) and the `pods/ephemeralcontainers` subresource (as `kubectl debug` uses); the copy checks create and update of Pods and, through autogen, of Pod controllers other than ReplicationController, so its `gap/` ReplicationController sample and an ephemeral container with a `secretKeyRef` env are admitted. Its message is fixed text, with no Pod name.
-- **Same name as a `best-practices-k8s` policy.** `best-practices-k8s/restrict_node_port` is a `v1alpha1` ValidatingPolicy also named `restrict-nodeport`; applying both makes the last one applied win, so install one or the other.
 
 Not a difference: like the legacy policies, `restrict-secret-role-access` and `restrict-pod-creation-access`
 flag a role when the resource and the verb appear anywhere in it, even in different rules.
