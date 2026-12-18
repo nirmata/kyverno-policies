@@ -1,0 +1,229 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.8",
+  "planned_values": {
+    "outputs": {
+      "existing_bucket_region": {
+        "sensitive": false
+      }
+    },
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_s3_object.readme",
+          "mode": "managed",
+          "type": "aws_s3_object",
+          "name": "readme",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "schema_version": 0,
+          "values": {
+            "acl": "private",
+            "bucket": "existing-bucket-demo-18012003",
+            "cache_control": null,
+            "content": "This bucket is managed outside this configuration.",
+            "content_base64": null,
+            "content_disposition": null,
+            "content_encoding": null,
+            "content_language": null,
+            "force_destroy": false,
+            "key": "README.txt",
+            "metadata": null,
+            "object_lock_legal_hold_status": null,
+            "object_lock_mode": null,
+            "object_lock_retain_until_date": null,
+            "source": null,
+            "source_hash": null,
+            "tags": null,
+            "website_redirect": null
+          },
+          "sensitive_values": {
+            "tags_all": {}
+          }
+        },
+        {
+          "address": "data.aws_s3_bucket.existing",
+          "mode": "data",
+          "type": "aws_s3_bucket",
+          "name": "existing",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "schema_version": 0,
+          "values": {
+            "bucket": "existing-bucket-demo-18012003"
+          },
+          "sensitive_values": {}
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "data.aws_s3_bucket.existing",
+      "mode": "data",
+      "type": "aws_s3_bucket",
+      "name": "existing",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "read"
+        ],
+        "before": null,
+        "after": {
+          "bucket": "existing-bucket-demo-18012003"
+        },
+        "after_unknown": {
+          "arn": true,
+          "bucket_domain_name": true,
+          "bucket_regional_domain_name": true,
+          "hosted_zone_id": true,
+          "id": true,
+          "region": true,
+          "website_domain": true,
+          "website_endpoint": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      },
+      "action_reason": "read_because_dependency_pending"
+    },
+    {
+      "address": "aws_s3_object.readme",
+      "mode": "managed",
+      "type": "aws_s3_object",
+      "name": "readme",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "acl": "private",
+          "bucket": "existing-bucket-demo-18012003",
+          "cache_control": null,
+          "content": "This bucket is managed outside this configuration.",
+          "content_base64": null,
+          "content_disposition": null,
+          "content_encoding": null,
+          "content_language": null,
+          "force_destroy": false,
+          "key": "README.txt",
+          "metadata": null,
+          "object_lock_legal_hold_status": null,
+          "object_lock_mode": null,
+          "object_lock_retain_until_date": null,
+          "source": null,
+          "source_hash": null,
+          "tags": null,
+          "website_redirect": null
+        },
+        "after_unknown": {
+          "bucket_key_enabled": true,
+          "content_type": true,
+          "etag": true,
+          "id": true,
+          "kms_key_id": true,
+          "server_side_encryption": true,
+          "storage_class": true,
+          "tags_all": true,
+          "version_id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "tags_all": {}
+        }
+      }
+    }
+  ],
+  "output_changes": {
+    "existing_bucket_region": {
+      "actions": [
+        "create"
+      ],
+      "before": null,
+      "after_unknown": true,
+      "before_sensitive": false,
+      "after_sensitive": false
+    }
+  },
+  "configuration": {
+    "provider_config": {
+      "aws": {
+        "name": "aws",
+        "full_name": "registry.terraform.io/hashicorp/aws",
+        "version_constraint": "~> 4.16",
+        "expressions": {
+          "region": {
+            "constant_value": "us-west-2"
+          }
+        }
+      }
+    },
+    "root_module": {
+      "outputs": {
+        "existing_bucket_region": {
+          "expression": {
+            "references": [
+              "data.aws_s3_bucket.existing.region",
+              "data.aws_s3_bucket.existing"
+            ]
+          }
+        }
+      },
+      "resources": [
+        {
+          "address": "aws_s3_object.readme",
+          "mode": "managed",
+          "type": "aws_s3_object",
+          "name": "readme",
+          "provider_config_key": "aws",
+          "expressions": {
+            "bucket": {
+              "constant_value": "existing-bucket-demo-18012003"
+            },
+            "content": {
+              "constant_value": "This bucket is managed outside this configuration."
+            },
+            "key": {
+              "constant_value": "README.txt"
+            }
+          },
+          "schema_version": 0
+        },
+        {
+          "address": "data.aws_s3_bucket.existing",
+          "mode": "data",
+          "type": "aws_s3_bucket",
+          "name": "existing",
+          "provider_config_key": "aws",
+          "expressions": {
+            "bucket": {
+              "references": [
+                "aws_s3_object.readme.bucket",
+                "aws_s3_object.readme"
+              ]
+            }
+          },
+          "schema_version": 0
+        }
+      ]
+    }
+  },
+  "relevant_attributes": [
+    {
+      "resource": "aws_s3_object.readme",
+      "attribute": [
+        "bucket"
+      ]
+    },
+    {
+      "resource": "data.aws_s3_bucket.existing",
+      "attribute": [
+        "region"
+      ]
+    }
+  ],
+  "timestamp": "2026-12-05T04:44:14Z",
+  "applyable": true,
+  "complete": true,
+  "errored": false
+}
