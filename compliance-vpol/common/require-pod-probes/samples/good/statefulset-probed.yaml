@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: statefulset-probed
+spec:
+  replicas: 0
+  serviceName: statefulset-probed
+  selector:
+    matchLabels:
+      app: statefulset-probed
+  template:
+    metadata:
+      labels:
+        app: statefulset-probed
+    spec:
+      containers:
+      - name: app
+        image: nginx:1.25
+        livenessProbe:
+          tcpSocket:
+            port: 80

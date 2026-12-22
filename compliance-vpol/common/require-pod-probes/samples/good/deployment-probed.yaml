@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deployment-probed
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: deployment-probed
+  template:
+    metadata:
+      labels:
+        app: deployment-probed
+    spec:
+      containers:
+      - name: app
+        image: nginx:1.25
+        livenessProbe:
+          tcpSocket:
+            port: 80

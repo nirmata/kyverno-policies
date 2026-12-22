@@ -1,0 +1,90 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-liveness
+(results[?policy=='require-pod-probes'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-readiness
+(results[?policy=='require-pod-probes'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-startup
+(results[?policy=='require-pod-probes'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-init-no-probe
+(results[?policy=='require-pod-probes'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Deployment
+  name: deployment-probed
+(results[?policy=='require-pod-probes'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: StatefulSet
+  name: statefulset-probed
+(results[?policy=='require-pod-probes'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: DaemonSet
+  name: daemonset-probed
+(results[?policy=='require-pod-probes'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Deployment
+  name: deployment-to-update
+(results[?policy=='require-pod-probes'].result): [pass]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-no-probe
+(results[?policy=='require-pod-probes'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Pod
+  name: pod-second-container-no-probe
+(results[?policy=='require-pod-probes'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: Deployment
+  name: deployment-no-probe
+(results[?policy=='require-pod-probes'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: StatefulSet
+  name: statefulset-no-probe
+(results[?policy=='require-pod-probes'].result): [fail]
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: DaemonSet
+  name: daemonset-no-probe
+(results[?policy=='require-pod-probes'].result): [fail]
