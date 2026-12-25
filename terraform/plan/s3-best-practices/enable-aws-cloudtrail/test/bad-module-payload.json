@@ -1,0 +1,342 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.8",
+  "planned_values": {
+    "root_module": {
+      "child_modules": [
+        {
+          "resources": [
+            {
+              "address": "module.s3_bucket.aws_cloudtrail.this",
+              "mode": "managed",
+              "type": "aws_cloudtrail",
+              "name": "this",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "advanced_event_selector": [],
+                "cloud_watch_logs_group_arn": null,
+                "cloud_watch_logs_role_arn": null,
+                "enable_log_file_validation": false,
+                "enable_logging": false,
+                "event_selector": [],
+                "include_global_service_events": false,
+                "insight_selector": [],
+                "is_multi_region_trail": false,
+                "is_organization_trail": false,
+                "kms_key_id": null,
+                "name": "example",
+                "s3_key_prefix": "prefix",
+                "sns_topic_name": null,
+                "tags": null
+              },
+              "sensitive_values": {
+                "advanced_event_selector": [],
+                "event_selector": [],
+                "insight_selector": [],
+                "tags_all": {}
+              }
+            },
+            {
+              "address": "module.s3_bucket.aws_s3_bucket.this",
+              "mode": "managed",
+              "type": "aws_s3_bucket",
+              "name": "this",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "bucket": "tf-test-trail-module",
+                "force_destroy": true,
+                "tags": null,
+                "timeouts": null
+              },
+              "sensitive_values": {
+                "cors_rule": [],
+                "grant": [],
+                "lifecycle_rule": [],
+                "logging": [],
+                "object_lock_configuration": [],
+                "replication_configuration": [],
+                "server_side_encryption_configuration": [],
+                "tags_all": {},
+                "versioning": [],
+                "website": []
+              }
+            },
+            {
+              "address": "module.s3_bucket.aws_s3_bucket_policy.this",
+              "mode": "managed",
+              "type": "aws_s3_bucket_policy",
+              "name": "this",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "sensitive_values": {}
+            }
+          ],
+          "address": "module.s3_bucket"
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "module.s3_bucket.aws_cloudtrail.this",
+      "module_address": "module.s3_bucket",
+      "mode": "managed",
+      "type": "aws_cloudtrail",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "advanced_event_selector": [],
+          "cloud_watch_logs_group_arn": null,
+          "cloud_watch_logs_role_arn": null,
+          "enable_log_file_validation": false,
+          "enable_logging": false,
+          "event_selector": [],
+          "include_global_service_events": false,
+          "insight_selector": [],
+          "is_multi_region_trail": false,
+          "is_organization_trail": false,
+          "kms_key_id": null,
+          "name": "example",
+          "s3_key_prefix": "prefix",
+          "sns_topic_name": null,
+          "tags": null
+        },
+        "after_unknown": {
+          "advanced_event_selector": [],
+          "arn": true,
+          "event_selector": [],
+          "home_region": true,
+          "id": true,
+          "insight_selector": [],
+          "s3_bucket_name": true,
+          "tags_all": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "advanced_event_selector": [],
+          "event_selector": [],
+          "insight_selector": [],
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "module.s3_bucket.aws_s3_bucket.this",
+      "module_address": "module.s3_bucket",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "bucket": "tf-test-trail-module",
+          "force_destroy": true,
+          "tags": null,
+          "timeouts": null
+        },
+        "after_unknown": {
+          "acceleration_status": true,
+          "acl": true,
+          "arn": true,
+          "bucket_domain_name": true,
+          "bucket_prefix": true,
+          "bucket_regional_domain_name": true,
+          "cors_rule": true,
+          "grant": true,
+          "hosted_zone_id": true,
+          "id": true,
+          "lifecycle_rule": true,
+          "logging": true,
+          "object_lock_configuration": true,
+          "object_lock_enabled": true,
+          "policy": true,
+          "region": true,
+          "replication_configuration": true,
+          "request_payer": true,
+          "server_side_encryption_configuration": true,
+          "tags_all": true,
+          "versioning": true,
+          "website": true,
+          "website_domain": true,
+          "website_endpoint": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "cors_rule": [],
+          "grant": [],
+          "lifecycle_rule": [],
+          "logging": [],
+          "object_lock_configuration": [],
+          "replication_configuration": [],
+          "server_side_encryption_configuration": [],
+          "tags_all": {},
+          "versioning": [],
+          "website": []
+        }
+      }
+    },
+    {
+      "address": "module.s3_bucket.aws_s3_bucket_policy.this",
+      "module_address": "module.s3_bucket",
+      "mode": "managed",
+      "type": "aws_s3_bucket_policy",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {},
+        "after_unknown": {
+          "bucket": true,
+          "id": true,
+          "policy": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    }
+  ],
+  "configuration": {
+    "provider_config": {
+      "aws": {
+        "name": "aws",
+        "full_name": "registry.terraform.io/hashicorp/aws",
+        "version_constraint": "~> 4.16",
+        "expressions": {
+          "region": {
+            "constant_value": "us-west-2"
+          }
+        }
+      }
+    },
+    "root_module": {
+      "module_calls": {
+        "s3_bucket": {
+          "source": "./modules/s3-bucket",
+          "expressions": {
+            "bucket_name": {
+              "constant_value": "tf-test-trail-module"
+            },
+            "enable_logging": {
+              "constant_value": false
+            }
+          },
+          "module": {
+            "resources": [
+              {
+                "address": "aws_cloudtrail.this",
+                "mode": "managed",
+                "type": "aws_cloudtrail",
+                "name": "this",
+                "provider_config_key": "aws",
+                "expressions": {
+                  "enable_logging": {
+                    "references": [
+                      "var.enable_logging"
+                    ]
+                  },
+                  "include_global_service_events": {
+                    "constant_value": false
+                  },
+                  "name": {
+                    "constant_value": "example"
+                  },
+                  "s3_bucket_name": {
+                    "references": [
+                      "aws_s3_bucket.this.id",
+                      "aws_s3_bucket.this"
+                    ]
+                  },
+                  "s3_key_prefix": {
+                    "constant_value": "prefix"
+                  }
+                },
+                "schema_version": 0,
+                "depends_on": [
+                  "aws_s3_bucket_policy.this"
+                ]
+              },
+              {
+                "address": "aws_s3_bucket.this",
+                "mode": "managed",
+                "type": "aws_s3_bucket",
+                "name": "this",
+                "provider_config_key": "aws",
+                "expressions": {
+                  "bucket": {
+                    "references": [
+                      "var.bucket_name"
+                    ]
+                  },
+                  "force_destroy": {
+                    "constant_value": true
+                  }
+                },
+                "schema_version": 0
+              },
+              {
+                "address": "aws_s3_bucket_policy.this",
+                "mode": "managed",
+                "type": "aws_s3_bucket_policy",
+                "name": "this",
+                "provider_config_key": "aws",
+                "expressions": {
+                  "bucket": {
+                    "references": [
+                      "aws_s3_bucket.this.id",
+                      "aws_s3_bucket.this"
+                    ]
+                  },
+                  "policy": {
+                    "references": [
+                      "aws_s3_bucket.this.arn",
+                      "aws_s3_bucket.this",
+                      "aws_s3_bucket.this.arn",
+                      "aws_s3_bucket.this"
+                    ]
+                  }
+                },
+                "schema_version": 0
+              }
+            ],
+            "variables": {
+              "bucket_name": {},
+              "enable_logging": {}
+            }
+          }
+        }
+      }
+    }
+  },
+  "relevant_attributes": [
+    {
+      "resource": "module.s3_bucket.aws_s3_bucket.this",
+      "attribute": [
+        "id"
+      ]
+    },
+    {
+      "resource": "module.s3_bucket.aws_s3_bucket.this",
+      "attribute": [
+        "arn"
+      ]
+    }
+  ],
+  "timestamp": "2026-12-05T04:46:00Z",
+  "applyable": true,
+  "complete": true,
+  "errored": false
+}
