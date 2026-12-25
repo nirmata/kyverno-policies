@@ -1,0 +1,16 @@
+{{- if .Values.reportsRbac.create }}
+# Read access for the Kyverno reports controller to the RBAC objects these policies match (see values.yaml).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kyverno:reports-controller:{{ .Release.Name }}-rbac-read
+  labels:
+    rbac.kyverno.io/aggregate-to-reports-controller: "true"
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+rules:
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["roles", "clusterroles", "rolebindings", "clusterrolebindings"]
+    verbs: ["get", "list", "watch"]
+{{- end }}

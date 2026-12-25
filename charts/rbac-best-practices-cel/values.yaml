@@ -1,0 +1,7 @@
+reportsRbac:
+  # -- Create a read-only ClusterRole on Roles, ClusterRoles, RoleBindings and ClusterRoleBindings, labelled
+  # rbac.kyverno.io/aggregate-to-reports-controller: "true" so Kyverno aggregates it into its reports controller.
+  # Kyverno's default reports controller permissions exclude RBAC objects, so without it the policies in this chart
+  # are not background-scanned (no policy reports for existing roles and bindings). Admission enforcement is not
+  # affected. Needs permission to create ClusterRoles; set false if the role is managed elsewhere.
+  create: true
